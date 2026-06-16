@@ -2,6 +2,21 @@
 
 A comprehensive full-stack e-learning and HR management platform built with modern web technologies. This platform enables organizations to manage training programs, conduct assessments, facilitate collaboration, and track employee progress.
 
+## 📋 Table of Contents
+
+- [Overview](#overview)
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Installation](#installation)
+- [Running the Application](#running-the-application)
+- [Environment Variables](#environment-variables)
+- [API Documentation](#api-documentation)
+- [Database](#database)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## 🎯 Overview
 
 SoprAHR is a full-featured e-learning platform designed for HR departments and educational organizations. It provides comprehensive tools for:
@@ -235,6 +250,26 @@ VITE_API_URL=http://localhost:5000
    npm start
    ```
 
+## 📚 API Documentation
+
+### Main API Routes
+
+The backend provides the following API endpoints:
+
+- **Authentication**: `/api/auth` - User registration, login, logout
+- **Users**: `/api/users` - User profile and management
+- **Courses**: `/api/formations` - Course management
+- **Lessons**: `/api/lessons` - Lesson content
+- **Articles**: `/api/articles` - Article management
+- **Quizzes**: `/api/quizzes` - Quiz and assessment management
+- **Progress**: `/api/progress` - Learning progress tracking
+- **Certificates**: `/api/certificates` - Certificate management
+- **Chat**: `/api/chatbox` - Messaging functionality
+- **Notifications**: `/api/notifications` - Notification system
+- **Events**: `/api/events` - Event management
+- **Search**: `/api/search` - Search functionality
+
+For detailed API documentation, refer to the route files in `Server/routes/`.
 
 ## 💾 Database
 

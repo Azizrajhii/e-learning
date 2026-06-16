@@ -305,41 +305,60 @@ async function getAllFormationsMembres(req, res) {
 
 async function getAllFormationsAll(req, res) {
   try {
-    const formations = await Formation.find().populate([
-      {
-        path: "lessons",
-        options: { sort: { createdAt: 1 } }
-      },
-      {
-        path: "InstructorId",
-        select: "name", // Only get the name field from Profile
-        // Assuming you have a reference setup between Formation.InstructorId and Profile.userId
-        // If not, you might need to use a different approach
-        model: "Profile",
-        foreignField: "userId",
-        localField: "InstructorId"
-      }
-    ]);
+    // Fetch formations as plain objects
+    const formations = await Formation.find().lean().sort({ createdAt: -1 });
 
     if (!formations || formations.length === 0) {
-      return res.status(404).json({ message: "Aucune formation trouvée" });
+      return res.status(200).json([]);
     }
 
-    // If the populate above doesn't work due to reference setup, you can do it manually:
-    /*
-    const formationsWithInstructor = await Promise.all(formations.map(async (formation) => {
-      const profile = await Profile.findOne({ userId: formation.InstructorId });
-      return {
-        ...formation.toObject(),
-        instructorName: profile?.name || 'Unknown'
-      };
-    }));
-    */
+    // Collect instructor ids and enrolled user ids
+    const instructorIds = formations.map((f) => f.InstructorId).filter(Boolean);
+    const memberIds = [];
+    formations.forEach((f) => {
+      (f.enrolledSeats || []).forEach((s) => {
+        if (s && s.userId) memberIds.push(String(s.userId));
+      });
+    });
 
-    return res.status(200).json(formations);
+    const uniqueMemberIds = Array.from(new Set(memberIds));
+
+    // Load profiles for instructors and members
+    const instructorProfiles = await Profile.find({ userId: { $in: instructorIds } }).lean();
+    const memberProfiles = await Profile.find({ userId: { $in: uniqueMemberIds } }).lean();
+
+    const instrById = {};
+    instructorProfiles.forEach((p) => { instrById[String(p.userId)] = p; });
+    const memberById = {};
+    memberProfiles.forEach((p) => { memberById[String(p.userId)] = p; });
+
+    // Attach profiles to formations
+    const formatted = formations.map((f) => {
+      const instrProfile = instrById[String(f.InstructorId)] || null;
+
+      // create a compatibility InstructorId object with name to avoid breaking clients
+      const InstructorId = instrProfile
+        ? { _id: f.InstructorId, name: `${instrProfile.lastName || ''} ${instrProfile.name || ''}`.trim(), profilePicture: instrProfile.profilePicture }
+        : { _id: f.InstructorId };
+
+      const enrolledSeats = (f.enrolledSeats || []).map((s) => {
+        const prof = memberById[String(s.userId)] || null;
+        return {
+          userId: prof ? { _id: s.userId, name: prof.name, lastName: prof.lastName, profilePicture: prof.profilePicture } : s.userId,
+        };
+      });
+
+      return {
+        ...f,
+        InstructorId,
+        enrolledSeats,
+      };
+    });
+
+    return res.status(200).json(formatted);
   } catch (error) {
     console.error("Erreur lors de la récupération des formations:", error);
-    return res.status(500).json({ message: "Erreur du serveur", error });
+    return res.status(500).json({ message: "Erreur du serveur", error: error.message });
   }
 }
 

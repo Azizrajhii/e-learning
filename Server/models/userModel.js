@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Profile',
   },
-});
+}, { timestamps: true });
 
 userSchema.post('save', async function (doc, next) {
   try {

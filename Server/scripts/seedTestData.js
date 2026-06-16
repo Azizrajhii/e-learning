@@ -1,25 +1,107 @@
-require("dotenv").config();
-const crypto = require("crypto");
-const mongoose = require("mongoose");
+require('dotenv').config();
+const mongoose = require('mongoose');
+const crypto = require('crypto');
 
-const User = require("../models/userModel");
-const Profile = require("../models/profileModel");
-const Formation = require("../models/formationModel");
-const Lesson = require("../models/lessonModel");
-const Article = require("../models/articlesModel");
-const Event = require("../models/EventModel");
-const Question = require("../models/question");
-const Questionnaire = require("../models/questionnaireModel");
-const Poll = require("../models/PollModel");
-const Comment = require("../models/commentsModel");
-const Follower = require("../models/FollowerModel");
-const Notification = require("../models/NotificationModel");
-const SavedArticle = require("../models/SavedArticleModal");
-const Progress = require("../models/ProgressModel");
+const User = require('../models/userModel');
+const Profile = require('../models/profileModel');
+const Formation = require('../models/formationModel');
+const Lesson = require('../models/lessonModel');
+const CV = require('../models/CvModel');
+const Questionnaire = require('../models/questionnaireModel');
+const Question = require('../models/question');
+const Progress = require('../models/ProgressModel');
+const Article = require('../models/articlesModel');
+const Poll = require('../models/PollModel');
+const Event = require('../models/EventModel');
+const Comment = require('../models/commentsModel');
+const Follower = require('../models/FollowerModel');
+const Notification = require('../models/NotificationModel');
+const SavedArticle = require('../models/SavedArticleModal');
+const PYTHON_LESSON_PDF_URL = 'https://example.com/resources/python-functions.pdf';
 
-const algorithm = "aes-256-cbc";
-const PYTHON_LESSON_PDF_URL =
-  "http://localhost:5000/static/ia-model/Python_Lesson_Dataset.pdf";
+const algorithm = 'aes-256-cbc';
+
+function encrypt(text) {
+  const KEY_HEX = process.env.ENCRYPTION_KEY;
+  const IV_HEX = process.env.ENCRYPTION_IV;
+  if (!KEY_HEX || !IV_HEX) {
+    throw new Error('ENCRYPTION_KEY and ENCRYPTION_IV must be set in .env to encrypt passwords');
+  }
+  const KEY = Buffer.from(KEY_HEX, 'hex');
+  const IV = Buffer.from(IV_HEX, 'hex');
+  const cipher = crypto.createCipheriv(algorithm, KEY, IV);
+  let encrypted = cipher.update(text, 'utf8', 'hex');
+  encrypted += cipher.final('hex');
+  return encrypted;
+}
+
+async function main() {
+  const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!uri) {
+    console.error('MONGO_URI or MONGODB_URI not set in .env');
+    process.exit(1);
+  }
+
+  await mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true });
+  console.log('Connected to MongoDB');
+
+  try {
+    // Create a test user if not exists
+    const email = 'seed_user@example.com';
+    let user = await User.findOne({ email });
+    if (!user) {
+      const pwd = encrypt('Password123');
+      user = new User({ email, pwd });
+      await user.save();
+      console.log('Created user:', email);
+
+      const profile = new Profile({ userId: user._id, name: 'Seed User' });
+      await profile.save();
+      user.profile = profile._id;
+      await user.save();
+      console.log('Created profile for seed user');
+    } else {
+      console.log('Seed user already exists');
+    }
+
+    // Create a sample formation
+    const formationTitle = 'Introduction to Node.js (Seed)';
+    let formation = await Formation.findOne({ title: formationTitle });
+    if (!formation) {
+      formation = new Formation({
+        title: formationTitle,
+        description: 'A short seed formation for portfolio screenshots',
+        createdBy: user._id,
+      });
+      await formation.save();
+      console.log('Created formation:', formationTitle);
+
+      const lesson = new Lesson({
+        title: 'Getting started',
+        content: 'This is a sample lesson created by seed script.',
+        formationId: formation._id,
+        createdBy: user._id,
+      });
+      await lesson.save();
+      console.log('Created sample lesson');
+    } else {
+      console.log('Sample formation already exists');
+    }
+
+    console.log('Seeding complete. You can now login with seed_user@example.com / Password123');
+  } catch (err) {
+    console.error('Error while seeding data:', err);
+  } finally {
+    await mongoose.disconnect();
+    process.exit(0);
+  }
+}
+
+// Run the full seed routine instead of the small main() helper
+seed().catch((err) => {
+  console.error('Seed failed:', err);
+  process.exit(1);
+});
 
 function encryptPassword(text) {
   const key = process.env.ENCRYPTION_KEY;
@@ -50,7 +132,7 @@ async function upsertUser(email, plainPassword, num) {
 
   const user = await User.findOneAndUpdate(
     { email },
-    { $set: { pwd: encrypted, num } },
+    { $set: { pwd: encrypted, num }, $setOnInsert: { createdAt: new Date() } },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
 
@@ -92,6 +174,7 @@ async function ensureFormation(instructorId, title, category, description, cover
         status: "ongoing",
         accepted: true,
       },
+      $setOnInsert: { createdAt: new Date() }
     },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
@@ -181,6 +264,9 @@ async function seed() {
   // ─────────────────────────────────────────────
   // 1. USERS
   // ─────────────────────────────────────────────
+  const admin = await upsertUser("admin.test@soprastaff.com", "Admin@123", 11111111);
+  const formateur = await upsertUser("formateur.test@skillshare.local", "Test@123", 33333333);
+  const apprenant = await upsertUser("apprenant.test@skillshare.local", "Test@123", 44444444);
   const trainer = await upsertUser("trainer.test@skillshare.local", "Test@123", 22222222);
   const learner  = await upsertUser("learner.test@skillshare.local",  "Test@123", 55555555);
   const learner2 = await upsertUser("learner2.test@skillshare.local", "Test@123", 55555556);
@@ -188,6 +274,18 @@ async function seed() {
   // ─────────────────────────────────────────────
   // 2. PROFILES
   // ─────────────────────────────────────────────
+  await upsertProfile(admin, {
+    name: "Admin", lastName: "Test",
+    specialty: "Administration", bio: "Administrateur système de test",
+  });
+  await upsertProfile(formateur, {
+    name: "Formateur", lastName: "Test",
+    specialty: "Formation", bio: "Formateur de test SkillShare Hub",
+  });
+  await upsertProfile(apprenant, {
+    name: "Apprenant", lastName: "Test",
+    specialty: "Apprentissage", bio: "Apprenant de test",
+  });
   await upsertProfile(trainer, {
     name: "Trainer", lastName: "Demo",
     specialty: "Python", bio: "Formateur Python de test SkillShare Hub",
@@ -271,6 +369,36 @@ async function seed() {
   const lesson2 = await ensureLesson(formation, "Python Data Structures", 2, 50, "https://example.com/videos/python-data-structures");
   const lesson3 = await ensureLesson(formation, "Functions and Modules",  3, 40, PYTHON_LESSON_PDF_URL, "pdf");
   const lesson4 = await ensureLesson(formation, "File Handling in Python",4, 55, "https://example.com/videos/python-file-handling");
+
+  // ─────────────────────────────────────────────
+  // 3.a Create sample CVs and certificates so dashboard shows data
+  // ─────────────────────────────────────────────
+  try {
+    const sampleCert = {
+      name: 'Python Fundamentals Certificate',
+      institution: 'SkillShare Hub',
+      link: 'https://example.com/certificates/python-fundamentals.pdf',
+      date: new Date(),
+    };
+
+    const upsertCvAndCert = async (userId) => {
+      let cv = await CV.findOne({ userId });
+      if (!cv) {
+        cv = await CV.create({ userId, certificates: [sampleCert] });
+      } else {
+        const exists = (cv.certificates || []).some((c) => c.name === sampleCert.name);
+        if (!exists) {
+          cv.certificates.push(sampleCert);
+          await cv.save();
+        }
+      }
+    };
+
+    await upsertCvAndCert(learner._id);
+    await upsertCvAndCert(learner2._id);
+  } catch (err) {
+    console.error('Error seeding CV/certificates:', err);
+  }
 
   // ─────────────────────────────────────────────
   // 4. QUESTIONS + QUESTIONNAIRES (pour le Puzzle/Quiz)
@@ -505,8 +633,11 @@ async function seed() {
   // 10. SAVED ARTICLES
   // ─────────────────────────────────────────────
   const saveArt = async (userId, articleId) => {
-    const exists = await SavedArticle.findOne({ userId, articleId });
-    if (!exists) await SavedArticle.create({ userId, articleId });
+    await SavedArticle.findOneAndUpdate(
+      { userId, articleId },
+      { $setOnInsert: { userId, articleId } },
+      { upsert: true, new: true }
+    );
   };
   await saveArt(learner._id,  article1._id);
   await saveArt(learner._id,  article3._id);
@@ -519,6 +650,83 @@ async function seed() {
   await ensureEvent(trainer._id, "Demo Formation Python - Test", 3);
   await ensureEvent(learner._id, "Code Review Test",            2);
   await ensureEvent(learner._id, "Session Quiz Python",         5);
+
+  // Add historical visit counts so dashboard graph is not empty
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const statsPath = path.join(__dirname, '..', 'statistiques', 'visit-count.json');
+    const visits = {};
+    for (let i = 7; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      visits[key] = Math.floor(Math.random() * 50) + 5; // 5..54 visits
+    }
+    try {
+      fs.mkdirSync(path.dirname(statsPath), { recursive: true });
+      fs.writeFileSync(statsPath, JSON.stringify(visits, null, 2), 'utf8');
+      console.log('Wrote historical visit counts to', statsPath);
+    } catch (err) {
+      console.error('Failed to write visit counts:', err);
+    }
+  } catch (err) {
+    console.error('Error creating historical visits:', err);
+  }
+
+  // Create additional historical users spread across past days
+  try {
+    for (let i = 1; i <= 8; i++) {
+      const email = `hist.user${i}@skillshare.local`;
+      let existing = await User.findOne({ email });
+      if (!existing) {
+        const createdAt = new Date();
+        createdAt.setDate(createdAt.getDate() - i);
+        const pwd = encryptPassword('Test@123');
+        const newUser = new User({ email, pwd, num: 90000000 + i, createdAt });
+        await newUser.save();
+        await upsertProfile(newUser, { name: `Hist${i}`, lastName: 'User' });
+      }
+    }
+    console.log('Created historical users');
+  } catch (err) {
+    console.error('Error creating historical users:', err);
+  }
+
+  // Create extra formations with varied statuses to populate the formation stats
+  try {
+    const statuses = ['upcoming', 'ongoing', 'completed'];
+    for (let i = 1; i <= 6; i++) {
+      const title = `Seed Formation ${i}`;
+      const status = statuses[i % statuses.length];
+      const createdAt = new Date();
+      createdAt.setDate(createdAt.getDate() - i);
+      const f = await Formation.findOneAndUpdate(
+        { title },
+        {
+          $set: {
+            InstructorId: trainer._id,
+            title,
+            category: 'Seed',
+            description: 'Auto-generated seed formation',
+            coverImage: 'https://placehold.co/800x400',
+            maxSeats: 20,
+            status,
+            accepted: true,
+            startAt: new Date(),
+          },
+          $setOnInsert: { createdAt }
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
+
+      // add a lesson to the formation so counts look richer
+      await ensureLesson(f, `Lesson for ${title}`, 1, 30, 'https://example.com/video');
+    }
+    console.log('Created extra formations');
+  } catch (err) {
+    console.error('Error creating extra formations:', err);
+  }
 
   // ─────────────────────────────────────────────
   // 12. COUNTS SUMMARY

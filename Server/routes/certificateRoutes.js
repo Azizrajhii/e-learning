@@ -20,6 +20,7 @@ router.put('/updateMyCertificate/:certificateId',
 );
 
 router.get('/', certificateController.getAllMyCertificates);
+router.get('/count', certificateController.getCertificatesCount);
 router.post('/generate/:formationId', certificateController.generateCertificate);
 router.get('/:certificateId', certificateController.getCertificateById);
 

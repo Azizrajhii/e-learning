@@ -52,12 +52,14 @@ const DashboardCard = ({ icon: Icon, title, nbr, color }) => (
 function Dashboard() {
   const [visitHistory, setVisitHistory] = useState({});
   const [todaysUsers, setTodaysUsers] = useState(0);
+  const [usersByDate, setUsersByDate] = useState([]);
   const [formationCounts, setFormationCounts] = useState([]);
   const [statusCounts, setStatusCounts] = useState({
     upcoming: 0,
     ongoing: 0,
     completed: 0
   });
+  const [certificateCount, setCertificateCount] = useState(0);
 
   const getTotalVisits = (obj) =>
     Object.values(obj).reduce((sum, v) => sum + v, 0);
@@ -77,6 +79,7 @@ function Dashboard() {
       .then((r) => r.json())
       .then(({ success, data }) => {
         if (!success) return;
+        setUsersByDate(data || []);
         const today = new Date().toISOString().slice(0, 10);
         const todayEntry = data.find((d) => d._id === today);
         setTodaysUsers(todayEntry ? todayEntry.count : 0);
@@ -116,6 +119,19 @@ function Dashboard() {
           completed: 0
         });
       });
+
+    /* Compte des certificats */
+    fetch("http://localhost:5000/api/certificates/count")
+      .then((r) => r.json())
+      .then(({ success, count }) => {
+        if (success) {
+          setCertificateCount(count || 0);
+        }
+      })
+      .catch((e) => {
+        console.error("Failed to fetch certificate count:", e);
+        setCertificateCount(0);
+      });
   }, []);
 
   // Somme totale des formations
@@ -148,7 +164,7 @@ function Dashboard() {
         <DashboardCard
           icon={GrCertificate}
           title="Certificates Issued"
-          nbr={150}
+          nbr={certificateCount}
           color="rgb(251, 140, 0)"
         />
       </div>
@@ -160,7 +176,7 @@ function Dashboard() {
           subtitle="Daily visits overview"
         />
         <DashboardGraph
-          Graph={() => <DailySalesChart data={formationCounts} />}
+          Graph={() => <DailySalesChart data={usersByDate} />}
           title="Users Created per Day"
           subtitle="Daily new user registrations"
         />

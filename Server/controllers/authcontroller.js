@@ -8,7 +8,12 @@ const User = require('../models/userModel');
 const Profile = require('../models/profileModel');
 const express = require("express");
 const router = express.Router();
-process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"; // Ajoutez cette ligne juste avant d'utiliser Twilio
+// Avoid globally disabling TLS verification. If you absolutely need to
+// disable cert verification for local testing, do it only in development.
+if (process.env.NODE_ENV === 'development') {
+  console.warn('⚠️ NODE_TLS_REJECT_UNAUTHORIZED=0 enabled (development only)');
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
 const { incrementVisitCount } = require("../statistiques/visitCounter");
 
 // Twilio setup

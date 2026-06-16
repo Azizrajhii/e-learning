@@ -377,3 +377,27 @@ exports.addCertificateFromOtherPlatform = async (req, res) => {
     });
   }
 };
+
+// Count total certificates across all CVs (admin dashboard)
+exports.getCertificatesCount = async (req, res) => {
+  try {
+    // Aggregate to sum the length of certificates array for each CV
+    const result = await CV.aggregate([
+      {
+        $project: {
+          certCount: { $size: { $ifNull: ['$certificates', []] } }
+        }
+      },
+      {
+        $group: { _id: null, total: { $sum: '$certCount' } }
+      }
+    ]);
+
+    const total = (result && result[0] && result[0].total) || 0;
+
+    return res.status(200).json({ success: true, count: total });
+  } catch (error) {
+    console.error('Error counting certificates:', error);
+    return res.status(500).json({ success: false, error: 'Failed to count certificates' });
+  }
+};
