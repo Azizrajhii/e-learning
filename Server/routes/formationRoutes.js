@@ -9,6 +9,8 @@ router.get('/checkIfUserJoinedFormation/:formationId', checkUserEnrollment);
 router.get('/GetAllFormations', getAllFormations);
 router.get('/all', getAllFormationsadmin);
 router.get('/alladmin', getAllFormationsAll);
+// Server-Sent Events stream for formation updates
+router.get('/stream', (req, res) => require('./../controllers/formationController').streamFormationUpdates(req, res));
 router.get("/formation-count-by-date", getFormationCountByDate);
 router.get("/status-counts", getStatusCounts);
 router.post('/:id/status', updateFormationStatus);

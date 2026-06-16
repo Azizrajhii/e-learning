@@ -1,9 +1,76 @@
 const Formation = require("./../models/formationModel");
 const Profile = require("./../models/profileModel");
 const User = require("./../models/userModel");
+const Progress = require("./../models/ProgressModel");
 const { getUserId } = require("./../utils/tokenAuth.js");
 const uploadToCloudinary = require("./../utils/cloudinaryUploader.js");
 const mongoose = require('mongoose');
+
+// SSE subscribers
+const sseClients = [];
+let sseHeartbeatStarted = false;
+
+function startSseHeartbeat() {
+  if (sseHeartbeatStarted) return;
+  sseHeartbeatStarted = true;
+  setInterval(() => {
+    // send a comment ping to keep connections alive
+    sseClients.forEach((res) => {
+      try {
+        res.write(': ping\n\n');
+      } catch (e) {
+        // ignore write errors; client close will be handled on 'close' event
+      }
+    });
+  }, 25000);
+}
+
+async function broadcastFormationUpdate(formationId) {
+  try {
+    const f = await Formation.findById(formationId).lean();
+    if (!f) return;
+
+    // load instructor profile
+    const instr = await Profile.findOne({ userId: f.InstructorId }).lean();
+    const membersIds = (f.enrolledSeats || []).map(s => String(s.userId));
+    const memberProfiles = await Profile.find({ userId: { $in: membersIds } }).lean();
+
+    const memberById = {};
+    memberProfiles.forEach(p => { memberById[String(p.userId)] = p; });
+
+    const enrolledSeats = (f.enrolledSeats || []).map((s) => {
+      const prof = memberById[String(s.userId)] || null;
+      return { userId: prof ? { _id: s.userId, name: prof.name, lastName: prof.lastName, profilePicture: prof.profilePicture } : s.userId };
+    });
+
+    // compute completion using Progress
+    const totalLessons = Array.isArray(f.lessons) ? f.lessons.length : 0;
+    let completion = 0;
+    if (totalLessons > 0) {
+      const progresses = await Progress.find({ formationId: formationId }).lean();
+      if (progresses.length > 0) {
+        const sumPerc = progresses.reduce((acc, p) => {
+          const pct = Math.min(100, Math.round(( (p.completedLessons || []).length / totalLessons) * 100));
+          return acc + pct;
+        }, 0);
+        completion = Math.round(sumPerc / progresses.length);
+      }
+    }
+
+    const payload = { ...f, InstructorId: instr ? { _id: f.InstructorId, name: `${instr.lastName || ''} ${instr.name || ''}`.trim(), profilePicture: instr.profilePicture } : { _id: f.InstructorId }, enrolledSeats, completion };
+
+    const data = JSON.stringify(payload);
+    sseClients.forEach((res) => {
+      try {
+        res.write(`event: formationUpdate\ndata: ${data}\n\n`);
+      } catch (e) {
+        // ignore
+      }
+    });
+  } catch (err) {
+    console.error('Failed broadcasting formation update', err);
+  }
+}
 
 async function getAllFormations(req, res) {
   try {
@@ -327,6 +394,16 @@ async function getAllFormationsAll(req, res) {
     const instructorProfiles = await Profile.find({ userId: { $in: instructorIds } }).lean();
     const memberProfiles = await Profile.find({ userId: { $in: uniqueMemberIds } }).lean();
 
+    // Load progress for these formations to compute completion
+    const formationIds = formations.map(f => f._id);
+    const progressDocs = await Progress.find({ formationId: { $in: formationIds } }).lean();
+    const progressByFormation = {};
+    progressDocs.forEach(p => {
+      const key = String(p.formationId);
+      if (!progressByFormation[key]) progressByFormation[key] = [];
+      progressByFormation[key].push(p);
+    });
+
     const instrById = {};
     instructorProfiles.forEach((p) => { instrById[String(p.userId)] = p; });
     const memberById = {};
@@ -348,10 +425,22 @@ async function getAllFormationsAll(req, res) {
         };
       });
 
+      // compute completion: average of users' completed lessons / total lessons
+      const totalLessons = Array.isArray(f.lessons) ? f.lessons.length : 0;
+      let completion = 0;
+      if (totalLessons > 0) {
+        const progresses = progressByFormation[String(f._id)] || [];
+        if (progresses.length > 0) {
+          const sum = progresses.reduce((acc, p) => acc + Math.min(100, Math.round(((p.completedLessons || []).length / totalLessons) * 100)), 0);
+          completion = Math.round(sum / progresses.length);
+        }
+      }
+
       return {
         ...f,
         InstructorId,
         enrolledSeats,
+        completion,
       };
     });
 
@@ -492,6 +581,9 @@ async function updateFormationStatus(req, res) {
     await formation.save();
     console.log("Formation mise à jour");
 
+    // broadcast update via SSE
+    broadcastFormationUpdate(formation._id).catch(() => {});
+
     return res.status(200).json({
       message: "Statut de la formation mis à jour avec succès",
       formation
@@ -536,6 +628,9 @@ async function updateFormationAdmin(req, res) {
       return res.status(404).json({ message: "Formation not found" });
     }
 
+    // broadcast update via SSE
+    broadcastFormationUpdate(updatedFormation._id).catch(() => {});
+
     return res.status(200).json({ formation: updatedFormation });
   } catch (error) {
     console.error("Error updating formation:", error);
@@ -552,4 +647,26 @@ module.exports = {
   checkUserEnrollment,
   joinToFormation,getAllFormationsAll,getAllFormationsadmin,
   getFormationCountByDate,getStatusCounts,updateFormationStatus,updateFormationAdmin,getAllFormationsMembres
+};
+
+// SSE handler
+module.exports.streamFormationUpdates = (req, res) => {
+  // set headers
+  res.writeHead(200, {
+    Connection: 'keep-alive',
+    'Cache-Control': 'no-cache',
+    'Content-Type': 'text/event-stream',
+  });
+  res.write('\n');
+
+  // add to clients
+  sseClients.push(res);
+
+  // ensure heartbeat started
+  startSseHeartbeat();
+
+  req.on('close', () => {
+    const idx = sseClients.indexOf(res);
+    if (idx !== -1) sseClients.splice(idx, 1);
+  });
 };

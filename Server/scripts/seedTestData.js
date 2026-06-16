@@ -147,15 +147,24 @@ async function upsertProfile(user, overrides) {
     sex: "Other",
     specialty: "QA",
     bio: "Profil de test genere automatiquement",
-    profilePicture: "",
+    profilePicture: "/images/index.jpg",
     country: "TN",
     government: "Tunis",
     address: "SkillShare Test Address",
   };
 
+  // Pick a better avatar based on email if available
+  const email = user.email || '';
+  const inferred = {};
+  if (email.includes('trainer')) inferred.profilePicture = '/images/aziz.jpg';
+  else if (email.includes('formateur')) inferred.profilePicture = '/images/aziz1.jpg';
+  else if (email.includes('admin')) inferred.profilePicture = '/images/hws.png';
+  else if (email.includes('learner2')) inferred.profilePicture = '/images/oussema.png';
+  else inferred.profilePicture = '/images/index.jpg';
+
   return Profile.findOneAndUpdate(
     { userId: user._id },
-    { $set: { ...base, ...overrides } },
+    { $set: { ...base, ...inferred, ...overrides } },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
 }
