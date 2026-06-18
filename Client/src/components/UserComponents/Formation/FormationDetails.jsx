@@ -590,16 +590,24 @@ const JoinModal = ({ setShowJoinModal, onJoinSuccess }) => {
         <p>{t("FormationDetails.joinFormationMessage")}</p>
 
         <div className="FormationDetails-join-modal-buttons">
-          <button className="FormationDetails-join-button" onClick={handleJoin}>
-            {t("FormationDetails.joinNow")}
+          <button
+            className="FormationDetails-join-button"
+            onClick={handleJoin}
+            disabled={isLoading}
+          >
+            {isLoading
+              ? t("FormationDetails.joining")
+              : t("FormationDetails.joinNow")}
           </button>
           <button
             className="FormationDetails-cancel-button"
-            onClick={() => navigate("/SkillShareHub/Formations")}
+            onClick={() => setShowJoinModal(false)}
+            disabled={isLoading}
           >
             {t("FormationDetails.backToFormations")}
           </button>
         </div>
+        {error && <p className="FormationDetails-join-error">{error}</p>}
       </motion.div>
     </motion.div>
   );
@@ -622,8 +630,20 @@ const FormationDetails = () => {
 
   const handleJoinSuccess = () => {
     setIsUserEnrolled(true);
-    setShowJoinModal(false); // Ensure modal is closed
-    fetchFormation(); // Refresh formation data if needed
+    setShowJoinModal(false);
+    fetchFormation();
+  };
+
+  const handleOpenJoinModal = () => {
+    if (isUserEnrolled) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    setShowJoinModal(true);
   };
 
   useEffect(() => {
@@ -648,8 +668,7 @@ const FormationDetails = () => {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        // User not logged in
-        setShowJoinModal(true);
+        setIsUserEnrolled(false);
         return;
       }
 
@@ -663,13 +682,9 @@ const FormationDetails = () => {
       );
 
       setIsUserEnrolled(response.data.isEnrolled);
-
-      if (!response.data.isEnrolled) {
-        setShowJoinModal(true);
-      }
     } catch (error) {
       console.error("Error checking enrollment:", error);
-      // Handle error appropriately
+      setIsUserEnrolled(false);
     } finally {
       setLoadingEnrollmentCheck(false);
     }
@@ -793,8 +808,14 @@ const FormationDetails = () => {
               <img src={CommunityImage} alt="Community" />
               <h3>{t("FormationDetails.JoinOurCommunity")}</h3>
               <p>{t("FormationDetails.connectWithOthers")}</p>
-              <button className="join-button">
-                {t("FormationDetails.JoinNow")}
+              <button
+                className="join-button"
+                onClick={handleOpenJoinModal}
+                disabled={loadingEnrollmentCheck || isUserEnrolled}
+              >
+                {isUserEnrolled
+                  ? t("FormationDetails.youAreEnrolled")
+                  : t("FormationDetails.JoinNow")}
               </button>
             </div>
 

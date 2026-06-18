@@ -12,6 +12,13 @@ import {
 import axios from "axios";
 import "./MyFormationsDetails.scss";
 
+const defaultFormationImage = "/images/images__2_-removebg-preview.png";
+
+const isValidImage = (src) => {
+  if (!src || typeof src !== "string") return false;
+  return !src.includes("placeholder") && !src.includes("unavailable") && src.length > 10;
+};
+
 const MyFormationLessonCard = ({ lesson, index, onEdit, onDelete }) => {
   const averageRating = lesson.rating ? 
     (lesson.rating.length > 0
@@ -133,6 +140,7 @@ function MyFormationsDetails() {
     localStorage.getItem("theme-mode") || "light"
   );
   const [lessonToDelete, setLessonToDelete] = useState(null);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -264,8 +272,9 @@ function MyFormationsDetails() {
 
         <div className="formation-cover">
           <img 
-            src={formation?.coverImage} 
-            alt={formation?.title} 
+            src={imageError || !isValidImage(formation?.coverImage) ? defaultFormationImage : formation?.coverImage} 
+            alt={formation?.title}
+            onError={() => setImageError(true)}
           />
           <div className="formation-status">{formation?.status}</div>
         </div>

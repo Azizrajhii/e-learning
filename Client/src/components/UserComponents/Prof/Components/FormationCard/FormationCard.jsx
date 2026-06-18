@@ -2,8 +2,17 @@ import styles from "./FormationCard.module.scss";
 import { MdOutlineEdit } from "react-icons/md";
 import UserIcon from "./../../../images/UserIcon.png";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+
+const defaultFormationImage = "/images/images__2_-removebg-preview.png";
+
+const isValidImage = (src) => {
+  if (!src || typeof src !== "string") return false;
+  return !src.includes("placeholder") && !src.includes("unavailable") && src.length > 10;
+};
 
 const FormationCard = ({ formation }) => {
+  const [imageError, setImageError] = useState(false);
   console.log(formation);
 
   const getSituationColor = (status) => {
@@ -44,7 +53,11 @@ const FormationCard = ({ formation }) => {
           className="Formation-card-header"
           style={{ background: HeaderColor }}
         >
-          <img src={formation.coverImage} alt={formation.title} />
+          <img 
+            src={imageError || !isValidImage(formation.coverImage) ? defaultFormationImage : formation.coverImage} 
+            alt={formation.title}
+            onError={() => setImageError(true)}
+          />
         </div>
         <div className="Formation-card-content">
           <div className="Formation-card-Title">

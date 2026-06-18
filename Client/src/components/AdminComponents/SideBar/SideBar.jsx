@@ -53,14 +53,6 @@ export default function SideBar() {
             </li>
 
             <li>
-              <Link to="/Admin/Database">
-                <div className="SidebarItem">
-                  <FaDatabase />
-                  {isOpen && <span>Database</span>}
-                </div>
-              </Link>
-            </li>
-            <li>
               <Link to="/Admin/Database/Prof">
                 <div className="SidebarItem">
                   <MdEventNote size={24} /> {isOpen && <span>Prof</span>}

@@ -1,227 +1,172 @@
 import React from "react";
 import ReactFlow, { Controls, Background } from "reactflow";
 import "reactflow/dist/style.css";
+import "./DatabaseDiagram.scss";
+
+const buildNode = (id, position, title, fields = [], borderColor = "rgba(59,130,246,0.45)") => ({
+  id,
+  position,
+  data: {
+    label: (
+      <div className="database-node">
+        <div className="database-node-title">{title}</div>
+        {fields.length > 0 && (
+          <div className="database-node-fields">
+            {fields.map((field) => (
+              <div key={field} className="database-node-field">
+                {field}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    ),
+  },
+  style: {
+    minWidth: 260,
+    maxWidth: 320,
+    borderRadius: 18,
+    border: `1px solid ${borderColor}`,
+    boxShadow: "0 22px 58px rgba(0,0,0,0.24)",
+    background: "rgba(8,18,34,0.96)",
+    color: "#e8f4ff",
+    padding: "18px 20px",
+    fontSize: 14,
+    lineHeight: 1.5,
+  },
+});
 
 const DatabaseSchemaDiagram = () => {
   const nodes = [
-    {
-      id: "user",
-      position: { x: 50, y: -150 },
-      data: { label: "User" },
-      className: "bg-blue-100",
-    },
-    {
-      id: "user_fields",
-      position: { x: 50, y: -100 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>name: string</div>
-            <div>email: string</div>
-            <div>password: string</div>
-            <div>numero: string</div>
-            <div>niveau: string (apprenant)</div>
-            <div>specialite: string (formateur)</div>
-            <div>notifications: list&lt;Notification&gt;</div>
-            <div>faq_created: list&lt;FAQ&gt;</div>
-            <div>comments: list&lt;Commentaire&gt;</div>
-            <div>formations_inscrit: list&lt;string&gt;</div>
-            <div>formations_created: list&lt;Formation&gt;</div>
-            <div>quiz_resultats: list&lt;QuizResultat&gt;</div>
-          </div>
-        ),
-      },
-      className: "bg-blue-50",
-    },
-
-    {
-      id: "formation",
-      position: { x: 400, y: 100 },
-      data: { label: "Formation" },
-      className: "bg-green-100",
-    },
-    {
-      id: "formation_fields",
-      position: { x: 400, y: 150 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>titre: string</div>
-            <div>description: string</div>
-            <div>categorie: string</div>
-            <div>numplaces: integer</div>
-            <div>fichiers: list&lt;string&gt;</div>
-            <div>createdby: string</div>
-            <div>inscrits: list&lt;string&gt;</div>
-          </div>
-        ),
-      },
-      className: "bg-green-50",
-    },
-
-    {
-      id: "lecon",
-      position: { x: 700, y: 100 },
-      data: { label: "Leçon" },
-      className: "bg-orange-100",
-    },
-    {
-      id: "lecon_fields",
-      position: { x: 700, y: 150 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>titre: string</div>
-            <div>content: string</div>
-            <div>videoUrl: list&lt;string&gt;</div>
-            <div>pdfUrl: list&lt;string&gt;</div>
-            <div>formationId: string</div>
-          </div>
-        ),
-      },
-      className: "bg-orange-50",
-    },
-
-    {
-      id: "questionnaire",
-      position: { x: 400, y: 400 },
-      data: { label: "Questionnaire" },
-      className: "bg-red-100",
-    },
-    {
-      id: "questionnaire_fields",
-      position: { x: 400, y: 450 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>formationid: string</div>
-            <div>minimumscore: integer</div>
-            <div>questions: list&lt;Question&gt;</div>
-          </div>
-        ),
-      },
-      className: "bg-red-50",
-    },
-
-    {
-      id: "question",
-      position: { x: 700, y: 400 },
-      data: { label: "Question" },
-      className: "bg-yellow-100",
-    },
-    {
-      id: "question_fields",
-      position: { x: 700, y: 450 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>text: string</div>
-            <div>options: list&lt;string&gt;</div>
-            <div>reponse: string</div>
-          </div>
-        ),
-      },
-      className: "bg-yellow-50",
-    },
-
-    {
-      id: "quiz_resultat",
-      position: { x: 50, y: 600 },
-      data: { label: "QuizResultat" },
-      className: "bg-purple-100",
-    },
-    {
-      id: "quizresultat_fields",
-      position: { x: 50, y: 650 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>userid: string</div>
-            <div>quizid: string</div>
-            <div>score: integer</div>
-            <div>passed: boolean</div>
-          </div>
-        ),
-      },
-      className: "bg-purple-50",
-    },
-
-    {
-      id: "faq",
-      position: { x: 500, y: -200 },
-      data: { label: "FAQ" },
-      className: "bg-pink-100",
-    },
-    {
-      id: "faq_fields",
-      position: { x: 500, y: -150 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>titre: string</div>
-            <div>content: string</div>
-            <div>authorid: string</div>
-            <div>aime: integer</div>
-            <div>je_n'aime_pas: integer</div>
-            <div>comments: list&lt;Commentaire&gt;</div>
-          </div>
-        ),
-      },
-      className: "bg-pink-50",
-    },
-
-    {
-      id: "commentaire",
-      position: { x: 1050, y: -50 },
-      data: { label: "Commentaire" },
-      className: "bg-gray-100",
-    },
-    {
-      id: "commentaire_fields",
-      position: { x: 1050, y: 0 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>content: string</div>
-            <div>userIdAuthor: string</div>
-            <div>userIdCommenter: string</div>
-          </div>
-        ),
-      },
-      className: "bg-gray-50",
-    },
-
-    {
-      id: "notification",
-      position: { x: -200, y: 100 },
-      data: { label: "Notification" },
-      className: "bg-indigo-100",
-    },
-    {
-      id: "notification_fields",
-      position: { x: -200, y: 150 },
-      data: {
-        label: (
-          <div className="text-sm">
-            <div>id: string</div>
-            <div>recipient: string</div>
-            <div>sender: string</div>
-            <div>message: string</div>
-            <div>time: string</div>
-            <div>unread: boolean</div>
-          </div>
-        ),
-      },
-      className: "bg-indigo-50",
-    },
+    buildNode(
+      "user",
+      { x: 40, y: -180 },
+      "User",
+      [
+        "id: string",
+        "name: string",
+        "email: string",
+        "password: string",
+        "numero: string",
+        "niveau: string (apprenant)",
+        "specialite: string (formateur)",
+        "notifications: list<Notification>",
+        "faq_created: list<FAQ>",
+        "comments: list<Commentaire>",
+        "formations_inscrit: list<string>",
+        "formations_created: list<Formation>",
+        "quiz_resultats: list<QuizResultat>",
+      ],
+      "rgba(59,130,246,0.45)"
+    ),
+    buildNode(
+      "formation",
+      { x: 420, y: 40 },
+      "Formation",
+      [
+        "id: string",
+        "titre: string",
+        "description: string",
+        "categorie: string",
+        "numplaces: integer",
+        "fichiers: list<string>",
+        "createdby: string",
+        "inscrits: list<string>",
+      ],
+      "rgba(34,197,94,0.45)"
+    ),
+    buildNode(
+      "lecon",
+      { x: 780, y: 40 },
+      "Leçon",
+      [
+        "id: string",
+        "titre: string",
+        "content: string",
+        "videoUrl: list<string>",
+        "pdfUrl: list<string>",
+        "formationId: string",
+      ],
+      "rgba(249,115,22,0.45)"
+    ),
+    buildNode(
+      "questionnaire",
+      { x: 420, y: 340 },
+      "Questionnaire",
+      [
+        "id: string",
+        "formationid: string",
+        "minimumscore: integer",
+        "questions: list<Question>",
+      ],
+      "rgba(239,68,68,0.45)"
+    ),
+    buildNode(
+      "question",
+      { x: 780, y: 340 },
+      "Question",
+      [
+        "id: string",
+        "text: string",
+        "options: list<string>",
+        "reponse: string",
+      ],
+      "rgba(234,179,8,0.45)"
+    ),
+    buildNode(
+      "quiz_resultat",
+      { x: 40, y: 620 },
+      "QuizResultat",
+      [
+        "id: string",
+        "userid: string",
+        "quizid: string",
+        "score: integer",
+        "passed: boolean",
+      ],
+      "rgba(168,85,247,0.45)"
+    ),
+    buildNode(
+      "faq",
+      { x: 420, y: -220 },
+      "FAQ",
+      [
+        "id: string",
+        "titre: string",
+        "content: string",
+        "authorid: string",
+        "aime: integer",
+        "je_n'aime_pas: integer",
+        "comments: list<Commentaire>",
+      ],
+      "rgba(236,72,153,0.45)"
+    ),
+    buildNode(
+      "commentaire",
+      { x: 1060, y: -40 },
+      "Commentaire",
+      [
+        "id: string",
+        "content: string",
+        "userIdAuthor: string",
+        "userIdCommenter: string",
+      ],
+      "rgba(148,163,184,0.45)"
+    ),
+    buildNode(
+      "notification",
+      { x: -200, y: 100 },
+      "Notification",
+      [
+        "id: string",
+        "recipient: string",
+        "sender: string",
+        "message: string",
+        "time: string",
+        "unread: boolean",
+      ],
+      "rgba(129,140,248,0.45)"
+    ),
   ];
 
   const edges = [
@@ -237,11 +182,27 @@ const DatabaseSchemaDiagram = () => {
   ];
 
   return (
-    <div style={{ width: "100%", height: "90vh" }}>
-      <ReactFlow nodes={nodes} edges={edges} fitView attributionPosition="top-right">
-        <Background />
-        <Controls />
-      </ReactFlow>
+    <div className="database-diagram-shell">
+      <div className="database-diagram-canvas">
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          fitView
+          fitViewOptions={{ padding: 0.14 }}
+          attributionPosition="top-right"
+          connectionLineStyle={{ stroke: "rgba(255,255,255,0.15)", strokeWidth: 2 }}
+          edgeTypes={{}}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          panOnScroll
+          zoomOnScroll
+          minZoom={0.35}
+          maxZoom={1.8}
+        >
+          <Background gap={20} size={1} color="rgba(255,255,255,0.08)" />
+          <Controls showInteractive={false} />
+        </ReactFlow>
+      </div>
     </div>
   );
 };

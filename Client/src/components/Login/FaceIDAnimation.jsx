@@ -265,7 +265,7 @@ const FaceIDAnimation = ({ onLoginSuccess, onClose }) => {
         .filter(Boolean);
 
       if (labeledDescriptors.length === 0) {
-        showFailureAnimation("Aucun descripteur facial valide");
+        showFailureAnimation("Face ID temporairement indisponible");
         return;
       }
 
@@ -282,33 +282,63 @@ const FaceIDAnimation = ({ onLoginSuccess, onClose }) => {
   return (
     <>
       <div className={`face-id-container ${isClosing ? "closing" : ""}`}>
-        <div className="face-id-modal">
-          <div className="face-id-icon">
-            <div className="face-id">
-              <Lottie animationData={detectionAnimation} loop={false} />
+        <div className="face-id-card">
+          <div className="face-id-head">
+            <div className="face-id-title">
+              <img src={FaceIdIcon} alt="Face ID" className="face-id-logo" />
+              <div>
+                <h2>Face ID Authentication</h2>
+                <p>Place your face inside the frame to continue securely.</p>
+              </div>
             </div>
           </div>
 
-          <div className="faceid-container">
-            <div id="video-container" ref={videoContainerRef}>
-              <video
-                id="video"
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className=""
-              />
-            </div>
-
-            {recognizedUser && (
-              <div className="user-greeting">
-                <h2>Utilisateur reconnu : {recognizedUser}</h2>
+          <div className="face-id-body">
+            <div className="face-id-visual">
+              <div className="face-id-ring">
+              <div className="face-id-board">
+                <div className="face-id-sensor">
+                  <div className="face-id-scanline" />
+                  <div className="face-id-icon-circle" />
+                </div>
+                <video
+                  id="video"
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="face-id-video-hidden"
+                  aria-hidden="true"
+                />
               </div>
-            )}
+              <div className="face-id-overlay-mask" />
+            </div>
+            <div className="face-id-panel">
+                <div className="status-row">
+                  <span>Status</span>
+                  <strong>{recognizedUser ? "Visage reconnu" : error ? "Échec" : "Scanning..."}</strong>
+                </div>
+
+                <div className="progress-bar">
+                  <div className={`progress-fill ${recognizedUser ? "success" : error ? "error" : "active"}`} />
+                </div>
+
+                <div className="face-id-message">
+                  {recognizedUser && <p>Bienvenue, {recognizedUser}.</p>}
+                  {error && <p>{error}</p>}
+                  {!recognizedUser && !error && <p>Nous analysons votre visage. Gardez votre visage devant la caméra.</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="face-id-footer">
+            <div className="face-id-hint">
+              <span>Tip:</span> Use good lighting and keep your face centered.
+            </div>
           </div>
         </div>
-        <div ref={resultContainerRef}></div>
+        <div ref={resultContainerRef} className="face-id-result" />
       </div>
     </>
   );

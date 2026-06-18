@@ -359,7 +359,7 @@ async function seed() {
     "Python Fundamentals - Test",
     "Python",
     "Formation seed Python pour tester le parcours formation complet.",
-    "https://placehold.co/1200x630/png",
+    "",
     30
   );
 
@@ -718,7 +718,7 @@ async function seed() {
             title,
             category: 'Seed',
             description: 'Auto-generated seed formation',
-            coverImage: 'https://placehold.co/800x400',
+            coverImage: '',
             maxSeats: 20,
             status,
             accepted: true,

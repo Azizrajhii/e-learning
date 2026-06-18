@@ -2,10 +2,18 @@ import React, { useEffect, useState, useRef } from "react";
 import "./DashboardFormation.scss";
 
 const placeholderAvatar = "/images/index.jpg";
+const defaultFormationImage = "/images/images__2_-removebg-preview.png";
+
+const isValidCoverImage = (src) => {
+  if (!src || typeof src !== "string") return false;
+  return !src.includes("placehold.co") && !src.includes("placeholder") && !src.includes("default_formation.svg");
+};
 
 const DashboardFormation = () => {
   const [formations, setFormations] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [sseConnected, setSseConnected] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let mounted = true;
@@ -17,7 +25,9 @@ const DashboardFormation = () => {
         const list = Array.isArray(data) ? data : (data.data || []);
 
         const formatted = list.map((f) => {
-          const cover = f.coverImage || placeholderAvatar;
+          const cover = isValidCoverImage(f.coverImage)
+            ? f.coverImage
+            : defaultFormationImage;
           const instructor = (f.InstructorId && (f.InstructorId.name || (f.InstructorId.lastName && f.InstructorId.name ? `${f.InstructorId.lastName} ${f.InstructorId.name}` : f.InstructorId.name))) || f.instructor || "Unknown";
           const members = (f.enrolledSeats || []).slice(0, 3).map((s) => {
             // enrolledSeats might be { userId: { profilePicture, name... } } or simple ids
@@ -37,7 +47,7 @@ const DashboardFormation = () => {
           return {
             id: f._id,
             company: f.title,
-            logo: cover,
+                logo: cover,
             members,
             Instructor: instructor,
             completion,
@@ -69,7 +79,9 @@ const DashboardFormation = () => {
               const formatted = {
                 id: updated._id,
                 company: updated.title,
-                logo: updated.coverImage || '/images/index.jpg',
+                logo: isValidCoverImage(updated.coverImage)
+                  ? updated.coverImage
+                  : defaultFormationImage,
                 members: (updated.enrolledSeats || []).slice(0,3).map(s => ({ avatar: (s.userId && s.userId.profilePicture) || '/images/index.jpg', name: (s.userId && ((s.userId.name || '') + ' ' + (s.userId.lastName || ''))) || 'Learner' })),
                 Instructor: (updated.InstructorId && (updated.InstructorId.name || 'Unknown')),
                 completion: updated.completion || 0,
@@ -86,6 +98,8 @@ const DashboardFormation = () => {
 
         src.onopen = () => {
           retryRef.count = 0;
+          setRetryCount(0);
+          setSseConnected(true);
           console.info('SSE connected');
         };
 
@@ -93,11 +107,16 @@ const DashboardFormation = () => {
           console.warn('SSE error, will retry', err);
           try { src.close(); } catch (e) {}
           if (!mounted) return;
+          setSseConnected(false);
           // exponential backoff
           retryRef.count = Math.min(8, retryRef.count + 1);
+          setRetryCount(retryRef.count);
           const delay = Math.min(30000, 500 * Math.pow(2, retryRef.count));
           if (retryRef.timeoutId) clearTimeout(retryRef.timeoutId);
           retryRef.timeoutId = setTimeout(() => connect(), delay);
+        };
+        src.onclose = () => {
+          setSseConnected(false);
         };
       };
 
@@ -114,6 +133,13 @@ const DashboardFormation = () => {
     <div className="DashboardFormation-projects">
       <div className="DashboardFormation-header">
         <h2>Formations</h2>
+        <div className={`DashboardFormation-live ${sseConnected ? 'connected' : 'disconnected'}`}>
+          <div className="dot" />
+          <div className="label">Live</div>
+          {!sseConnected && retryCount > 0 ? (
+            <div className="attempt">reconnecting ({retryCount})</div>
+          ) : null}
+        </div>
       </div>
       <div className="DashboardFormation-table">
         <div className="DashboardFormation-tableHeader">
@@ -122,11 +148,18 @@ const DashboardFormation = () => {
           <span>Instructor</span>
           <span>Completion</span>
         </div>
+        <div style={{height:8}} />
         {loading ? (
           <div style={{ padding: 20 }}>Loading formations...</div>
         ) : (
-          formations.map((project) => (
-            <div key={project.id} className="DashboardFormation-row">
+          formations.map((project, index) => (
+            <div
+              key={project.id}
+              className="DashboardFormation-row fade-in-row"
+              style={{ animationDelay: `${index * 70}ms` }}
+              role="row"
+              aria-label={`Formation ${project.company}`}
+            >
               <div className="DashboardFormation-company">
                 <img src={project.logo} alt="" />
                 <span>{project.company}</span>
@@ -157,10 +190,15 @@ const DashboardFormation = () => {
                     className="DashboardFormation-progressFill"
                     style={{
                       width: `${project.completion}%`,
-                      backgroundColor: project.completion === 100 ? "#4caf50" : "#1e88e5",
+                      backgroundColor: project.completion === 100 ? "#4caf50" : undefined,
                     }}
+                    aria-valuenow={project.completion}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    role="progressbar"
                   />
                 </div>
+                <div className="DashboardFormation-percent">{project.completion}%</div>
               </div>
             </div>
           ))

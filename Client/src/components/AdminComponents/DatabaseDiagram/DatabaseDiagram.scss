@@ -1,0 +1,75 @@
+.database-diagram-shell {
+  width: 100%;
+  height: calc(100vh - 4rem);
+  padding: 24px;
+  background: linear-gradient(180deg, rgba(12, 22, 42, 0.96), rgba(6, 12, 24, 1));
+  border-radius: 24px;
+  box-shadow: inset 0 0 60px rgba(255, 255, 255, 0.02), 0 20px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.database-diagram-canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  background: rgba(10, 18, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.database-node {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.database-node-title {
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+  color: #e8f4ff;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.database-node-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.database-node-field {
+  font-size: 0.82rem;
+  color: rgba(227, 242, 255, 0.82);
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  line-height: 1.45;
+}
+
+.react-flow__edge-path {
+  stroke: rgba(255, 255, 255, 0.22) !important;
+}
+
+.react-flow__edge-text {
+  fill: rgba(255, 255, 255, 0.72) !important;
+  font-size: 0.78rem;
+}
+
+.react-flow__controls {
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.react-flow__controls-button {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8f4ff;
+}
+
+.react-flow__controls-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.react-flow__background {
+  opacity: 0.35;
+}

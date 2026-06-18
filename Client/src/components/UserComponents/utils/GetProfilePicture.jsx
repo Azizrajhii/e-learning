@@ -38,6 +38,10 @@ const GetProfilePicture = ({ data, className }) => {
       alt={`${userData.name || userData.label || "profile"}`}
       className={className}
       style={borderRadiusStyle}
+      onError={(e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = GuestIcon;
+      }}
     />
   );
 };
