@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { CiMail } from "react-icons/ci";
 import { Link, useNavigate } from "react-router-dom";
-import "./Signup.css";
+import "./signup.css";
 import LogoSopra from "./../images/LS.png";
 
 export default function Signup() {

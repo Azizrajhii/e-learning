@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CiMail, CiLock } from "react-icons/ci";
-import "./ResetPassword.css"; // We'll create this CSS file
+import "./resetpassword.css"; // We'll create this CSS file
 
 export default function ResetPasswordFlow() {
   const { register, handleSubmit, formState: { errors }, getValues } = useForm();

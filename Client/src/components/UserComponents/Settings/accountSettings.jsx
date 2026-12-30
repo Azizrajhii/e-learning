@@ -10,7 +10,7 @@ import {
   FiSave,
 } from "react-icons/fi";
 import { motion } from "framer-motion";
-import "./AccountSettings.css";
+import "./accountSettings.css";
 
 const AccountSettings = () => {
   const [userId, setUserId] = useState(null);

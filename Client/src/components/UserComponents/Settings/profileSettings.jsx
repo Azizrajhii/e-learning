@@ -18,7 +18,7 @@ import {
   FiAward,
 } from "react-icons/fi";
 import { motion } from "framer-motion";
-import "./ProfileSettings.css";
+import "./profileSettings.css";
 window.face=false;
 
 const ProfileCompletionMeter = ({ completion }) => {
