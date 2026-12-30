@@ -17,6 +17,8 @@ const allowedOrigins = [
   "http://localhost:5174",
   // In production the client is served by this same server; extra origins can be added here.
   ...(process.env.CLIENT_URLS || "").split(",").map((u) => u.trim()).filter(Boolean),
+  // The client is served by this same server on Render: always allow its own URL.
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
 ];
 
 const corsOptions = {
