@@ -15,6 +15,8 @@ const server = http.createServer(app); // <-- Create HTTP server from Express
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+  // In production the client is served by this same server; extra origins can be added here.
+  ...(process.env.CLIENT_URLS || "").split(",").map((u) => u.trim()).filter(Boolean),
 ];
 
 const corsOptions = {
@@ -147,6 +149,13 @@ app.use("/api/questionnaire" , questionnaireRoutes);
 const {
   scheduleDailyReminders,
 } = require("./controllers/eventReminderJobController");
+
+// Serve the built React client (Client/dist) from the same server in production.
+const clientDist = path.join(__dirname, "../Client/dist");
+if (require("fs").existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+  app.get(/^\/(?!api|socket\.io|static).*/, (_req, res) => res.sendFile(path.join(clientDist, "index.html")));
+}
 
 // Launch server
 const PORT = process.env.PORT || 5000;

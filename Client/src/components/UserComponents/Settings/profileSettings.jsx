@@ -263,7 +263,7 @@ const ProfileSettings = () => {
   useEffect(() => {
     if (userId) {
       axios
-        .get(`http://localhost:5000/api/profile/user/${userId}`)
+        .get(`/api/profile/user/${userId}`)
         .then((res) => {
           setProfileData(res.data);
           reset({
@@ -340,7 +340,7 @@ if (data.profileCover instanceof File) {
     }
 
     const response = await axios.put(
-      `http://localhost:5000/api/profile/${userId}`,
+      `/api/profile/${userId}`,
       formData,
       {
         headers: {

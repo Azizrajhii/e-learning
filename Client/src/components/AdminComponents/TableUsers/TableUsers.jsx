@@ -39,7 +39,7 @@ export default function TableUsers() {
   const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/api/user/get-all-users");
+      const response = await fetch("/api/user/get-all-users");
       const data = await response.json();
       setUsers(data);
     } catch (error) {
@@ -90,7 +90,7 @@ export default function TableUsers() {
       try {
         setIsLoading(true);
         const userId = filteredUsers[index]._id;
-        const response = await fetch("http://localhost:5000/api/user/update-user", {
+        const response = await fetch("/api/user/update-user", {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -128,7 +128,7 @@ export default function TableUsers() {
           setIsLoading(true);
           const userId = filteredUsers[index]._id;
           const response = await fetch(
-            `http://localhost:5000/api/user/delete-user/${userId}`,
+            `/api/user/delete-user/${userId}`,
             { method: "DELETE" }
           );
           if (response.ok) {
@@ -178,7 +178,7 @@ const handleCreateUser = async () => {
     };
     console.log(userPayload);
 
-    const response = await fetch("http://localhost:5000/api/user/register", {
+    const response = await fetch("/api/user/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(userPayload),

@@ -32,7 +32,7 @@ const Comment = ({ comment, addReply, users }) => {
     const checkIfILiked = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/commentaires/${comment._id}/liked`,
+          `/api/commentaires/${comment._id}/liked`,
           headers
         );
         setIsLiked(response.data.liked);
@@ -47,7 +47,7 @@ const Comment = ({ comment, addReply, users }) => {
   const handleLike = async (like) => {
     try {
       const response = await axios.put(
-        `http://localhost:5000/api/commentaires/${comment._id}/like`,
+        `/api/commentaires/${comment._id}/like`,
         { like },
         headers
       );

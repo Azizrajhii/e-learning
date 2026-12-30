@@ -61,6 +61,17 @@
     "Video": "Vidéo"
   },
   "FormationDetails": {
+    "youAreEnrolled": "Vous êtes inscrit",
+    "joining": "Inscription...",
+    "joinError": "Impossible de rejoindre cette formation. Réessayez.",
+    "backToFormations": "Retour aux formations",
+    "joinFormation": "Rejoindre la formation",
+    "joinFormationMessage": "Rejoignez cette formation pour accéder aux leçons, aux quiz et au certificat.",
+    "joinNow": "Rejoindre",
+    "learners": "apprenants",
+    "taughtBy": "Animée par",
+    "yourProgress": "Votre progression",
+    "lessonsDone": "leçons terminées",
     "amazingAchievement": "Incroyable réussite !",
     "masteredLessons": "Vous avez maîtrisé toutes les leçons avec brio !",
     "average": "MOYENNE",
@@ -102,7 +113,51 @@
     "availableCourses": "Cours Disponibles",
     "students": "Étudiants",
     "expertInstructors": "Experts Formateurs",
-    "heroImageAlt": "Étudiants apprenant en ligne"
+    "heroImageAlt": "Étudiants apprenant en ligne",
+    "floatLessons": "{{count}} leçons terminées",
+    "floatAverage": "Score moyen aux quiz : {{score}}%",
+    "floatCertificates": "{{count}} formation terminée",
+    "floatCertificates_other": "{{count}} formations terminées",
+    "floatCertReady": "Certificat prêt à télécharger",
+    "continueTitle": "Continuer à apprendre",
+    "continueSubtitle": "Reprenez là où vous vous êtes arrêté.",
+    "lessonsProgress": "{{done}} leçons sur {{total}}",
+    "continue": "Continuer",
+    "review": "Revoir",
+    "welcome": "Bienvenue sur SkillShare Hub",
+    "welcomeBack": "Bon retour, {{name}} ! Prêt à apprendre ?",
+    "practice": "S'entraîner avec les puzzles",
+    "floatQuizTitle": "Quiz terminé !",
+    "floatQuizText": "Score 92% · +50 XP",
+    "floatCertTitle": "Nouveau certificat",
+    "floatCertText": "Prêt à télécharger",
+    "featuresTitle": "Plusieurs façons d'apprendre",
+    "featuresSubtitle": "Choisissez le format qui vous convient et gardez le rythme.",
+    "features": {
+      "courses": {
+        "title": "Formations guidées",
+        "text": "Des leçons structurées par des formateurs experts, à votre rythme."
+      },
+      "puzzles": {
+        "title": "Quiz & puzzles",
+        "text": "Testez vos acquis avec des défis ludiques et interactifs."
+      },
+      "community": {
+        "title": "Communauté Q&R",
+        "text": "Posez vos questions, partagez vos astuces et apprenez des autres."
+      },
+      "events": {
+        "title": "Événements en direct",
+        "text": "Participez aux ateliers et sessions prévus dans votre calendrier."
+      }
+    },
+    "go": "Commencer",
+    "popularTitle": "Formations populaires",
+    "popularSubtitle": "Les formations que les apprenants rejoignent en ce moment.",
+    "seeAll": "Voir toutes les formations",
+    "learners": "{{count}} apprenants inscrits",
+    "ctaTitle": "Prêt à décrocher votre prochain certificat ?",
+    "ctaText": "Chaque leçon vous rapproche du but. Choisissez une formation et commencez dès aujourd'hui."
   },
   "MeetingSection": {
     "liveSessions": "Sessions en direct",

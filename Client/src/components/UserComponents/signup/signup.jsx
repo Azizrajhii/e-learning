@@ -32,7 +32,7 @@ export default function Signup() {
     console.log("Step 1: Submitted form with data:", data);
 
     try {
-      const checkRes = await fetch("http://localhost:5000/api/user/checkEmail", {
+      const checkRes = await fetch("/api/user/checkEmail", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email }),
@@ -41,7 +41,7 @@ export default function Signup() {
       console.log("checkEmail status:", checkRes.status);
 
       if (checkRes.status === 404) {
-        const sendRes = await fetch("http://localhost:5000/api/user/sendcode", {
+        const sendRes = await fetch("/api/user/sendcode", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: data.email }),
@@ -70,7 +70,7 @@ export default function Signup() {
     console.log("Step 2: Verifying code:", code, "for email:", email);
 
     try {
-      const verifyRes = await fetch("http://localhost:5000/api/user/verifiercode", {
+      const verifyRes = await fetch("/api/user/verifiercode", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code }),
@@ -79,7 +79,7 @@ export default function Signup() {
       console.log("verifiercode status:", verifyRes.status);
 
       if (verifyRes.ok) {
-        const registerRes = await fetch("http://localhost:5000/api/user/register", {
+        const registerRes = await fetch("/api/user/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -117,7 +117,7 @@ export default function Signup() {
     console.log("Resending code to:", email);
 
     try {
-      const response = await fetch("http://localhost:5000/api/user/sendcode", {
+      const response = await fetch("/api/user/sendcode", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),

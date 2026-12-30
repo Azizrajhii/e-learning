@@ -11,7 +11,7 @@ const FormationMumbres = ({ FormationId }) => {
   const fetchMembres = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/formations/fetchMembres/${FormationId}`,
+        `/api/formations/fetchMembres/${FormationId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -69,7 +69,7 @@ function ViewProgress() {
   const fetchMyFormations = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/formations/MyFormations",
+        "/api/formations/MyFormations",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

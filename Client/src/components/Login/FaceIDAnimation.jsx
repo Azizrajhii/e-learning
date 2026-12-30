@@ -94,7 +94,7 @@ const FaceIDAnimation = ({ onLoginSuccess, onClose }) => {
     if (!email || email === "unknown") return null;
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/user/get-token-email",
+        "/api/user/get-token-email",
         { email }
       );
       return response.data?.token ? response.data : null;
@@ -244,7 +244,7 @@ const FaceIDAnimation = ({ onLoginSuccess, onClose }) => {
         faceapi.nets.faceRecognitionNet.loadFromUri("/models"),
       ]);
 
-      const res = await axios.get("http://localhost:5000/api/user/users");
+      const res = await axios.get("/api/user/users");
 
       const labeledDescriptors = res.data.data
         .map((userData) => {

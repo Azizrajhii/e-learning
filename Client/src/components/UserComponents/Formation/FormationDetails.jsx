@@ -4,17 +4,23 @@ import { motion } from "framer-motion";
 import "./FormationDetails.css";
 import "./LessonContainer.css";
 import "./CongratulationsModal.css";
+import "./FormationDetailsPage.css";
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  Lock,
+  PlayCircle,
+  Star,
+  Users,
+} from "lucide-react";
 import axios from "axios";
 import useFetchTrainer from "./../utils/useFetchTrainer.jsx";
 import GetProfilePicture from "./../utils/GetProfilePicture.jsx";
 import LessonIcon from "./../images/LessonIcon.png";
-import InformationIcon from "./../images/InformationIcon.png";
-import StarIcon from "./../images/StarIcon.png";
-import CommunityImage from "./../images/aa.png";
-import under50Medal from "./../images/under50Medal.png";
-import over90Medal from "./../images/over90Medal.png";
-import between71And90Medal from "./../images/between71And90Medal.png";
-import between50And70Medal from "./../images/between50And70Medal.png";
 import confetti from "canvas-confetti";
 import { useTranslation } from "react-i18next";
 import learning from "./../images/learning.png";
@@ -31,7 +37,7 @@ const CongratulationsModal = ({ onClose }) => {
 
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/progress/fetchUserProgress/${FormationId}`,
+        `/api/progress/fetchUserProgress/${FormationId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -40,12 +46,12 @@ const CongratulationsModal = ({ onClose }) => {
         }
       );
       console.log(response.data)
-      setAverageScore(response.data.average);
+      setAverageScore(Math.round(response.data.average));
       if (response.data.average < 50) {
         return;
       } else {
         const response = await axios.post(
-          `http://localhost:5000/api/progress/certificates/generate/${FormationId}`,
+          `/api/progress/certificates/generate/${FormationId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -209,7 +215,7 @@ const LessonContainer = ({
   const fetchCompletedLessons = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/progress/${FormationId}`,
+        `/api/progress/${FormationId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -255,11 +261,11 @@ const LessonContainer = ({
     return ratingMoy / ratingTab.length;
   };
 
-  const selectTheMedal = (note) => {
-    if (note < 50) return under50Medal;
-    if (note >= 90) return over90Medal;
-    if (71 <= note < 90) return between71And90Medal;
-    if (50 <= note <= 70) return between50And70Medal;
+  const scoreLevel = (note) => {
+    if (note >= 90) return "excellent";
+    if (note >= 70) return "good";
+    if (note >= 50) return "pass";
+    return "low";
   };
 
   useEffect(() => {
@@ -270,84 +276,72 @@ const LessonContainer = ({
     checkIfThisLessonCompleted();
   }, [completedLessons, Lesson]);
 
+  const rating = calculTotalRating(Lesson.rating);
+  const state = LessonPassed ? "done" : isLocked ? "locked" : "open";
+
   return (
     <motion.div
-      className="lesson-card"
-      initial={{ opacity: 0, y: 20 }}
+      className={`fd-lesson fd-lesson-${state}`}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1 }}
-      whileHover={{ scale: 1.02 }}
+      transition={{ delay: index * 0.06 }}
     >
-      <div className="lesson-number">{index + 1}</div>
-
-      <div className="lesson-content-wrapper">
-        <div className="lesson-content">
-          <h3 className="lesson-title">{Lesson.title}</h3>
-          <div className="lesson-meta">
-            <span className="lesson-duration">
-              <i className="far fa-clock"></i> {Lesson.duration}{" "}
-              {t("FormationDetails.hours")}
-            </span>
-
-            <div className="lesson-rating">
-              <span className="rating-value">
-                {calculTotalRating(Lesson.rating)}
-              </span>
-              <img src={StarIcon} alt="Star" className="star-icon" />
-              <span className="reviews">
-                ({Lesson?.rating?.length} {t("FormationDetails.reviews")})
-              </span>
-            </div>
-          </div>
-
-          {showDescription && (
-            <motion.div
-              className="lesson-description"
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.1 }}
-            >
-              <p>{Lesson.description}</p>
-            </motion.div>
-          )}
-        </div>
+      <div className="fd-lesson-index">
+        {LessonPassed ? <CheckCircle2 size={22} /> : isLocked ? <Lock size={18} /> : index + 1}
       </div>
 
-      <div className="lesson-actions">
+      <div className="fd-lesson-main">
+        <h3 className="fd-lesson-title">{Lesson.title}</h3>
+        <div className="fd-lesson-meta">
+          <span>
+            <Clock size={14} /> {Lesson.duration} {t("FormationDetails.hours")}
+          </span>
+          <span>
+            <Star size={14} className="fd-star" /> {rating ? rating.toFixed(1) : "–"}
+            <small>
+              ({Lesson?.rating?.length ?? 0} {t("FormationDetails.reviews")})
+            </small>
+          </span>
+        </div>
+
+        {showDescription && (
+          <motion.p
+            className="fd-lesson-description"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            transition={{ duration: 0.15 }}
+          >
+            {Lesson.description}
+          </motion.p>
+        )}
+      </div>
+
+      <div className="fd-lesson-actions">
         {LessonPassed && (
-          <div className="lesson-tooltip-wrapper">
-            <img
-              src={selectTheMedal(examNote)}
-              alt=""
-              className="Lesson-Medal"
-            />
-            <div className="tooltip-score">{examNote} / 100 (note)</div>
-          </div>
+          <span className={`fd-score fd-score-${scoreLevel(examNote)}`} title="Quiz score">
+            <Award size={15} /> {examNote}/100
+          </span>
         )}
 
         {!LessonPassed &&
           (isLocked ? (
-            <div>
-              <button className="start-button locked" disabled>
-                {t("FormationDetails.locked")}
-              </button>
-            </div>
+            <span className="fd-btn fd-btn-locked">
+              <Lock size={15} /> {t("FormationDetails.locked")}
+            </span>
           ) : (
             <Link
               to={`/SkillShareHub/Formation/${FormationId}/Lesson/${Lesson._id}`}
+              className="fd-btn fd-btn-primary"
             >
-              <button className="start-button">
-                {t("FormationDetails.start")}
-              </button>
+              <PlayCircle size={16} /> {t("FormationDetails.start")}
             </Link>
           ))}
         <button
-          className={`info-button ${showDescription ? "active" : ""}`}
+          className={`fd-icon-btn ${showDescription ? "active" : ""}`}
           onClick={toggleDescription}
           aria-label={showDescription ? "Hide description" : "Show description"}
         >
-          <img src={InformationIcon} alt="Info" />
+          <ChevronDown size={18} />
         </button>
       </div>
     </motion.div>
@@ -561,7 +555,7 @@ const JoinModal = ({ setShowJoinModal, onJoinSuccess }) => {
     setError(null);
     try {
       const response = await axios.post(
-        `http://localhost:5000/api/formations/JoinToFormation/${FormationId}`,
+        `/api/formations/JoinToFormation/${FormationId}`,
         {},
         {
           headers: {
@@ -653,7 +647,7 @@ const FormationDetails = () => {
   const fetchFormation = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/formations/${FormationId}`
+        `/api/formations/${FormationId}`
       );
       setFormation(response.data);
       fetchLessons();
@@ -673,7 +667,7 @@ const FormationDetails = () => {
       }
 
       const response = await axios.get(
-        `http://localhost:5000/api/formations/checkIfUserJoinedFormation/${FormationId}`,
+        `/api/formations/checkIfUserJoinedFormation/${FormationId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -693,7 +687,7 @@ const FormationDetails = () => {
   const fetchLessons = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/lessons/${FormationId}`
+        `/api/lessons/${FormationId}`
       );
       setLessons(response.data);
       setNbLessons(response.data?.length);
@@ -703,7 +697,7 @@ const FormationDetails = () => {
   };
 
   const handleChangeCompleted = (value) => {
-    setCompleted((value / nbLessons) * 100);
+    if (nbLessons) setCompleted((value / nbLessons) * 100);
   };
 
   useEffect(() => {
@@ -714,9 +708,18 @@ const FormationDetails = () => {
     checkUserEnrollment();
   }, [FormationId]);
 
+  // La fenêtre de félicitations ne s'affiche qu'une fois par formation
   useEffect(() => {
-    if (completed === 100) setShowCongratulations(true);
-  }, [completed]);
+    if (completed !== 100) return;
+    const seenKey = `congrats-seen-${FormationId}`;
+    try {
+      if (localStorage.getItem(seenKey)) return;
+      localStorage.setItem(seenKey, "1");
+    } catch {
+      // stockage indisponible : on affiche quand même
+    }
+    setShowCongratulations(true);
+  }, [completed, FormationId]);
 
   const { data, loading, error } = useFetchTrainer(formation?.InstructorId);
 
@@ -730,66 +733,92 @@ const FormationDetails = () => {
 
         />
       )}
-      <div className="formation-details-container">
-        <header className="formation-header">
-          <div className="header-content">
-            <div className="breadcrumbs">
+      <div className="fd-page">
+        <header className="fd-hero">
+          <div className="fd-hero-content">
+            <div className="fd-breadcrumbs">
               <Link to="/SkillShareHub/Formations">
                 {t("FormationDetails.formations")}
-              </Link>{" "}
-              / {formation?.title}
+              </Link>
+              <ChevronRight size={14} />
+              <span>{formation?.title}</span>
             </div>
-            <h1 className="formation-title">{formation?.title}</h1>
-            <p className="formation-description">{formation?.description}</p>
 
-            <div className="formation-stats">
-              <div className="stat-item">
-                <span className="stat-value">{formation?.lessons?.length}</span>
-                <span className="stat-label">
-                  {t("FormationDetails.lessons")}
-                </span>
+            <div className="fd-chips">
+              {formation?.category && <span className="fd-chip">{formation.category}</span>}
+              {formation?.status && (
+                <span className={`fd-chip fd-status-${formation.status}`}>{formation.status}</span>
+              )}
+            </div>
+
+            <h1 className="fd-title">{formation?.title}</h1>
+            <p className="fd-description">{formation?.description}</p>
+
+            <div className="fd-stats">
+              <span>
+                <BookOpen size={18} />
+                <strong>{formation?.lessons?.length ?? 0}</strong> {t("FormationDetails.lessons")}
+              </span>
+              <span>
+                <Clock size={18} />
+                <strong>{formation?.totalHours ?? 0}</strong> {t("FormationDetails.hoursLabel")}
+              </span>
+              <span>
+                <Star size={18} className="fd-star" />
+                <strong>{formation?.averageRating ? formation.averageRating.toFixed(1) : "–"}</strong>{" "}
+                {t("FormationDetails.Rating")}
+              </span>
+              <span>
+                <Users size={18} />
+                <strong>
+                  {formation?.enrolledSeats?.length ?? 0}/{formation?.maxSeats}
+                </strong>{" "}
+                {t("FormationDetails.learners")}
+              </span>
+            </div>
+
+            <div className="fd-hero-footer">
+              <div className="fd-trainer-mini">
+                <GetProfilePicture data={data} className="fd-avatar" />
+                <div>
+                  <small>{t("FormationDetails.taughtBy")}</small>
+                  <strong>
+                    {data?.name} {data?.lastName}
+                  </strong>
+                </div>
               </div>
-              <div className="stat-item">
-                <span className="stat-value">{formation?.totalHours}</span>
-                <span className="stat-label">
-                  {t("FormationDetails.hoursLabel")}
-                </span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-value">{formation?.averageRating}</span>
-                <span className="stat-label">
-                  {t("FormationDetails.Rating")}
-                </span>
-              </div>
+              <button
+                className={`fd-btn fd-btn-lg ${isUserEnrolled ? "fd-btn-success" : "fd-btn-primary"}`}
+                onClick={handleOpenJoinModal}
+                disabled={loadingEnrollmentCheck || isUserEnrolled}
+              >
+                {isUserEnrolled ? <CheckCircle2 size={18} /> : <PlayCircle size={18} />}
+                {isUserEnrolled
+                  ? t("FormationDetails.youAreEnrolled")
+                  : t("FormationDetails.JoinNow")}
+              </button>
             </div>
           </div>
 
-          <div className="header-image">
+          <div className="fd-hero-cover">
             <img
-              src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+              src={formation?.coverImage || "/images/default_formation.svg"}
               alt={formation?.title}
             />
           </div>
         </header>
 
-        <main className="formation-content">
-          <section className="lessons-section">
-            <div className="section-header">
+        <main className="fd-layout">
+          <section className="fd-curriculum">
+            <div className="fd-section-head">
               <h2>{t("FormationDetails.CourseCurriculum")}</h2>
-              <div className="progress-container">
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${completed}%` }}
-                  ></div>
-                </div>
-                <span>
-                  {completed}% {t("FormationDetails.completed")}
-                </span>
-              </div>
+              <span className="fd-muted">
+                {nbLessons} {t("FormationDetails.lessons").toLowerCase()} · {formation?.totalHours ?? 0}{" "}
+                {t("FormationDetails.hours")}
+              </span>
             </div>
 
-            <div className="lessons-list">
+            <div className="fd-lessons">
               {lessons.map((lesson, index) => (
                 <LessonContainer
                   Lesson={lesson}
@@ -803,33 +832,48 @@ const FormationDetails = () => {
             </div>
           </section>
 
-          <aside className="formation-sidebar">
-            <div className="community-card">
-              <img src={CommunityImage} alt="Community" />
-              <h3>{t("FormationDetails.JoinOurCommunity")}</h3>
-              <p>{t("FormationDetails.connectWithOthers")}</p>
-              <button
-                className="join-button"
-                onClick={handleOpenJoinModal}
-                disabled={loadingEnrollmentCheck || isUserEnrolled}
+          <aside className="fd-sidebar">
+            <div className="fd-card fd-progress-card">
+              <div
+                className="fd-ring"
+                style={{ "--fd-progress": Math.round(completed) }}
               >
-                {isUserEnrolled
-                  ? t("FormationDetails.youAreEnrolled")
-                  : t("FormationDetails.JoinNow")}
-              </button>
+                <span>{Math.round(completed)}%</span>
+              </div>
+              <div>
+                <h3>{t("FormationDetails.yourProgress")}</h3>
+                <p className="fd-muted">
+                  {Math.round((completed / 100) * nbLessons)} / {nbLessons}{" "}
+                  {t("FormationDetails.lessonsDone")}
+                </p>
+              </div>
             </div>
 
-            <div className="instructor-card">
-              <h3>{t("FormationDetails.AbouttheInstructor")}</h3>
-              <div className="instructor-info">
-                <GetProfilePicture data={data} className="" />
-                <div>
-                  <h4>
-                    {data.lastName} {data.name}
-                  </h4>
-                  <p>{data.bio}</p>
-                </div>
+            {!isUserEnrolled && !loadingEnrollmentCheck && (
+              <div className="fd-card fd-join-card">
+                <span className="fd-join-icon">
+                  <Users size={24} />
+                </span>
+                <h3>{t("FormationDetails.JoinOurCommunity")}</h3>
+                <p className="fd-muted">{t("FormationDetails.connectWithOthers")}</p>
+                <button className="fd-btn fd-btn-primary fd-btn-block" onClick={handleOpenJoinModal}>
+                  {t("FormationDetails.JoinNow")}
+                </button>
               </div>
+            )}
+
+            <div className="fd-card fd-instructor-card">
+              <h3>{t("FormationDetails.AbouttheInstructor")}</h3>
+              <Link to={`/SkillShareHub/Profile/${data?._id}`} className="fd-instructor">
+                <GetProfilePicture data={data} className="fd-avatar fd-avatar-lg" />
+                <div>
+                  <strong>
+                    {data?.name} {data?.lastName}
+                  </strong>
+                  <span className="fd-muted">{data?.specialty}</span>
+                </div>
+              </Link>
+              <p className="fd-muted">{data?.bio}</p>
             </div>
           </aside>
         </main>

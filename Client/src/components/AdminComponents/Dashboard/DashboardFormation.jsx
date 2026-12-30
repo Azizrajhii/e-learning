@@ -19,7 +19,7 @@ const DashboardFormation = () => {
     let mounted = true;
     async function load() {
       try {
-        const res = await fetch("http://localhost:5000/api/formations/alladmin");
+        const res = await fetch("/api/formations/alladmin");
         const data = await res.json();
         // Ensure array
         const list = Array.isArray(data) ? data : (data.data || []);
@@ -68,7 +68,7 @@ const DashboardFormation = () => {
 
       const connect = () => {
         if (!mounted) return;
-        const src = new EventSource("http://localhost:5000/api/formations/stream");
+        const src = new EventSource("/api/formations/stream");
         evtRef.source = src;
 
         src.addEventListener('formationUpdate', (e) => {

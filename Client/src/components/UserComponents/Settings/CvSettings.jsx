@@ -387,7 +387,7 @@ const CvSettings = () => {
     const fetchCvData = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:5000/api/cv",
+          "/api/cv",
           headers
         );
         const cvData = response.data;
@@ -470,7 +470,7 @@ const CvSettings = () => {
       formData.append("languages", JSON.stringify(data.languages || []));
 
       const response = await axios.put(
-        "http://localhost:5000/api/cv",
+        "/api/cv",
         formData,
         {
           headers: {

@@ -38,7 +38,7 @@ const FAQArticleCard = ({ article }) => {
   const checkIfLiked = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/articles/liked/${article._id}`,
+        `/api/articles/liked/${article._id}`,
         headers
       );
       setLiked(response.data.liked);
@@ -51,14 +51,14 @@ const FAQArticleCard = ({ article }) => {
     try {
       if (liked) {
         await axios.delete(
-          `http://localhost:5000/api/articles/liked/${article._id}`,
+          `/api/articles/liked/${article._id}`,
           headers
         );
         setLiked(false);
         setLikesCount(likesCount - 1);
       } else {
         await axios.post(
-          `http://localhost:5000/api/articles/liked/${article._id}`,
+          `/api/articles/liked/${article._id}`,
           {},
           headers
         );
@@ -74,13 +74,13 @@ const FAQArticleCard = ({ article }) => {
     try {
       if (saved) {
         await axios.delete(
-          `http://localhost:5000/api/articles/saved/${article._id}`,
+          `/api/articles/saved/${article._id}`,
           headers
         );
         setSaved(false);
       } else {
         await axios.post(
-          `http://localhost:5000/api/articles/saved/${article._id}`,
+          `/api/articles/saved/${article._id}`,
           {},
           headers
         );
@@ -133,7 +133,7 @@ const FAQArticleCard = ({ article }) => {
   const checkIfSaved = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/articles/saved/${article._id}`,
+        `/api/articles/saved/${article._id}`,
         headers
       );
       setSaved(response.data.saved);
@@ -273,7 +273,7 @@ const FAQ = () => {
 
   const fetchArticles = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/articles");
+      const response = await fetch("/api/articles");
       const data = await response.json();
       console.log(data);
 

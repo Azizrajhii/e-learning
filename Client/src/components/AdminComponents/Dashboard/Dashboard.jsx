@@ -66,7 +66,7 @@ function Dashboard() {
 
   useEffect(() => {
     /* Visites */
-    fetch("http://localhost:5000/api/visit-count")
+    fetch("/api/visit-count")
       .then((r) => r.json())
       .then(setVisitHistory)
       .catch((e) => {
@@ -75,7 +75,7 @@ function Dashboard() {
       });
 
     /* Utilisateurs créés aujourd'hui */
-    fetch("http://localhost:5000/api/user/user-count-by-date")
+    fetch("/api/user/user-count-by-date")
       .then((r) => r.json())
       .then(({ success, data }) => {
         if (!success) return;
@@ -90,7 +90,7 @@ function Dashboard() {
       });
 
     /* Total formations */
-    fetch("http://localhost:5000/api/formations/formation-count-by-date")
+    fetch("/api/formations/formation-count-by-date")
       .then((r) => r.json())
       .then(({ success, data }) => {
         if (!success) return;
@@ -103,7 +103,7 @@ function Dashboard() {
       });
 
     /* Status counts formations */
-    fetch("http://localhost:5000/api/formations/status-counts")
+    fetch("/api/formations/status-counts")
       .then((r) => r.json())
       .then(({ success, data }) => {
         if (success) {
@@ -121,7 +121,7 @@ function Dashboard() {
       });
 
     /* Compte des certificats */
-    fetch("http://localhost:5000/api/certificates/count")
+    fetch("/api/certificates/count")
       .then((r) => r.json())
       .then(({ success, count }) => {
         if (success) {

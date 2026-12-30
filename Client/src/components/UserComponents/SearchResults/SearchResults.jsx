@@ -28,7 +28,7 @@ const PeopleCard = ({ item }) => {
   const checkIfFriend = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/follow/${item.userId}`,
+        `/api/follow/${item.userId}`,
         headers
       );
 
@@ -45,7 +45,7 @@ const PeopleCard = ({ item }) => {
   const handleFollow = async () => {
     try {
       await axios.post(
-        `http://localhost:5000/api/follow/${item.userId}`,
+        `/api/follow/${item.userId}`,
         {},
         headers
       );
@@ -59,7 +59,7 @@ const PeopleCard = ({ item }) => {
   const handleUnfollow = async () => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/follow/${item.userId}`,
+        `/api/follow/${item.userId}`,
         headers
       );
       setIsFollowing(false);
@@ -235,7 +235,7 @@ const SearchResults = () => {
       setIsLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:5000/api/search/searchMany?q=${query}` , headers
+          `/api/search/searchMany?q=${query}` , headers
         );
         if (!response.ok) throw new Error("Network response was not ok");
         const data = await response.json();

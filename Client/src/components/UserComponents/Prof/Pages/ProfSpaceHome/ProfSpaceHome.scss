@@ -79,7 +79,7 @@ $text-color: #495057;
       text-transform: uppercase;
       color: var(--profspace--title-color);
       letter-spacing: 1px;
-      font-family: "Playfair Display", serif;
+      font-family: var(--ss-font);
       font-weight: 400;
     }
 
@@ -91,7 +91,7 @@ $text-color: #495057;
       font-weight: normal;
       letter-spacing: 2px;
       text-transform: uppercase;
-      font-family: "Raleway", sans-serif;
+      font-family: var(--ss-font);
       font-weight: 500;
 
       display: grid;

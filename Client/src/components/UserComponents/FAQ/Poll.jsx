@@ -20,7 +20,7 @@ const Poll = ({ initialPoll }) => {
 
   const checkIfVoted = async () => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/articles/Poll/${poll._id}/voted`, headers);
+      const res = await axios.get(`/api/articles/Poll/${poll._id}/voted`, headers);
       if (res.data.voted) {
         setHasVoted(true);
         setSelected(res.data.selected);
@@ -33,7 +33,7 @@ const Poll = ({ initialPoll }) => {
 
   const fetchResults = async () => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/articles/Poll/${poll._id}/results`, headers);
+      const res = await axios.get(`/api/articles/Poll/${poll._id}/results`, headers);
       setPoll(res.data);
     } catch (err) {
       console.error("Error fetching poll results:", err);
@@ -44,7 +44,7 @@ const Poll = ({ initialPoll }) => {
     if (hasVoted) return;
 
     try {
-      await axios.post(`http://localhost:5000/api/articles/Poll/${poll._id}/vote`, {
+      await axios.post(`/api/articles/Poll/${poll._id}/vote`, {
         answerId: selectedId,
       }, headers);
 

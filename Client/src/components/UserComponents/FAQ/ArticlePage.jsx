@@ -20,7 +20,7 @@ const ArticlePage = () => {
   const fetchComments = async () => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/commentaires/${id}`
+        `/api/commentaires/${id}`
       );
       const data = await response.json();
 
@@ -57,7 +57,7 @@ const ArticlePage = () => {
   const fetchArticle = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`http://localhost:5000/api/articles/${id}`);
+      const response = await fetch(`/api/articles/${id}`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -87,7 +87,7 @@ const ArticlePage = () => {
   const handleAddComment = async () => {
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/commentaires",
+        "/api/commentaires",
         {
           content: newComment,
           mentions: [],
@@ -106,7 +106,7 @@ const ArticlePage = () => {
   const addReply = async (commentId, replyContent) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/comments/${commentId}/replies`,
+        `/api/comments/${commentId}/replies`,
         {
           method: "POST",
           headers: {

@@ -61,6 +61,13 @@
     "Video": "Video"
   },
   "FormationDetails": {
+    "youAreEnrolled": "You're enrolled",
+    "joining": "Joining...",
+    "joinError": "Could not join this course. Please try again.",
+    "learners": "learners",
+    "taughtBy": "Taught by",
+    "yourProgress": "Your progress",
+    "lessonsDone": "lessons completed",
     "amazingAchievement": "Amazing Achievement!",
     "masteredLessons": "You've mastered all lessons with flying colors!",
     "average": "AVERAGE",
@@ -102,7 +109,51 @@
     "availableCourses": "Available Courses",
     "students": "Students",
     "expertInstructors": "Expert Instructors",
-    "heroImageAlt": "Students learning online"
+    "heroImageAlt": "Students learning online",
+    "floatLessons": "{{count}} lessons completed",
+    "floatAverage": "Average quiz score {{score}}%",
+    "floatCertificates": "{{count}} course completed",
+    "floatCertificates_other": "{{count}} courses completed",
+    "floatCertReady": "Certificate ready to download",
+    "continueTitle": "Continue learning",
+    "continueSubtitle": "Pick up right where you left off.",
+    "lessonsProgress": "{{done}} of {{total}} lessons",
+    "continue": "Continue",
+    "review": "Review",
+    "welcome": "Welcome to SkillShare Hub",
+    "welcomeBack": "Welcome back, {{name}}! Ready to learn?",
+    "practice": "Practice with puzzles",
+    "floatQuizTitle": "Quiz completed!",
+    "floatQuizText": "Score 92% · +50 XP",
+    "floatCertTitle": "New certificate",
+    "floatCertText": "Ready to download",
+    "featuresTitle": "Many ways to learn",
+    "featuresSubtitle": "Pick the format that fits you best and keep your momentum going.",
+    "features": {
+      "courses": {
+        "title": "Guided courses",
+        "text": "Structured lessons from expert trainers, at your own pace."
+      },
+      "puzzles": {
+        "title": "Quizzes & puzzles",
+        "text": "Test what you learned with fun, interactive challenges."
+      },
+      "community": {
+        "title": "Q&A community",
+        "text": "Ask questions, share tips and learn from your peers."
+      },
+      "events": {
+        "title": "Live events",
+        "text": "Join workshops and sessions planned in your calendar."
+      }
+    },
+    "go": "Get started",
+    "popularTitle": "Popular courses",
+    "popularSubtitle": "The courses learners are joining right now.",
+    "seeAll": "See all courses",
+    "learners": "{{count}} learners enrolled",
+    "ctaTitle": "Ready to earn your next certificate?",
+    "ctaText": "Every lesson brings you one step closer. Pick a course and start learning today."
   },
 
   "MeetingSection": {

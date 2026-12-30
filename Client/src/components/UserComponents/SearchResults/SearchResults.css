@@ -16,7 +16,7 @@
 }
 
 .SearchResults {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--ss-font);
   max-width: 100%;
   min-height: 100%;
   padding: 2rem;

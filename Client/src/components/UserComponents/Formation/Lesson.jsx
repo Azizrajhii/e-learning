@@ -74,7 +74,7 @@ const LessonInfo = ({ title, formationId, createdAt }) => {
 
     try {
       await axios.post(
-        `http://localhost:5000/api/lessons/Rating/${LessonId}`,
+        `/api/lessons/Rating/${LessonId}`,
         { rating: ratingValue },
         {
           headers: {
@@ -98,7 +98,7 @@ const LessonInfo = ({ title, formationId, createdAt }) => {
     console.log(LessonId);
     try {
       const response = await axios.post(
-        `http://localhost:5000/api/lessons/Comment/${LessonId}`,
+        `/api/lessons/Comment/${LessonId}`,
         { comment: comment.trim() },
         {
           headers: {
@@ -124,7 +124,7 @@ const LessonInfo = ({ title, formationId, createdAt }) => {
     const fetchTrainerProfile = async () => {
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/lessons/trainerProfile/${LessonId}`
+          `/api/lessons/trainerProfile/${LessonId}`
         );
         setTrainerProfile(response.data);
         setLoading(false);
@@ -139,7 +139,7 @@ const LessonInfo = ({ title, formationId, createdAt }) => {
 
       try {
         const res = await axios.get(
-          `http://localhost:5000/api/lessons/userRating/${LessonId}`,
+          `/api/lessons/userRating/${LessonId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -498,7 +498,7 @@ const Commentaires = ({ lessonId, newCommentAdded }) => {
   const fetchComments = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/lessons/comments/${lessonId}`
+        `/api/lessons/comments/${lessonId}`
       );
       setComments(response.data);
       
@@ -646,7 +646,7 @@ const Lesson = () => {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:5000/api/lessons/Files/${LessonId}`)
+      .get(`/api/lessons/Files/${LessonId}`)
       .then((response) => {
         setLesson(response.data);
       })

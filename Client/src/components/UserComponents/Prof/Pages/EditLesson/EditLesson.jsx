@@ -36,7 +36,7 @@ export default function EditLesson() {
     const fetchLesson = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:5000/api/lessons/Files/${LessonId}`
+          `/api/lessons/Files/${LessonId}`
         );
         const lesson = res.data;
         console.log(lesson);
@@ -106,7 +106,7 @@ export default function EditLesson() {
 
     try {
       const response = await axios.put(
-        `http://localhost:5000/api/lessons/${LessonId}`,
+        `/api/lessons/${LessonId}`,
         formData,
         {
           headers: {

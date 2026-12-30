@@ -14,7 +14,7 @@ export default function TableProfiles() {
   const fetchProfiles = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/api/profile/getAllprofiles");
+      const response = await fetch("/api/profile/getAllprofiles");
       const data = await response.json();
       setProfiles(data);
       console.log("Profile row debug:", profiles);
@@ -57,7 +57,7 @@ export default function TableProfiles() {
     try {
       setIsLoading(true);
       const profileId = filteredProfiles[index]._id;
-    const response = await fetch(`http://localhost:5000/api/profile/admin/${profileId}`, {
+    const response = await fetch(`/api/profile/admin/${profileId}`, {
   method: "PUT",
   headers: {
     "Content-Type": "application/json",
@@ -87,7 +87,7 @@ export default function TableProfiles() {
       try {
         setIsLoading(true);
         const profileId = filteredProfiles[index]._id;
-        const response = await fetch(`http://localhost:5000/api/profile/${profileId}`, {
+        const response = await fetch(`/api/profile/${profileId}`, {
           method: "DELETE",
         });
 

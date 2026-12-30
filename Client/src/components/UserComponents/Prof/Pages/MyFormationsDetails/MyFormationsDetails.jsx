@@ -149,7 +149,7 @@ function MyFormationsDetails() {
   const fetchFormation = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`http://localhost:5000/api/formations/${FormationId}`);
+      const response = await axios.get(`/api/formations/${FormationId}`);
       setFormation(response.data);
 
       // Fetch lessons for this formation
@@ -167,7 +167,7 @@ function MyFormationsDetails() {
   const fetchLessons = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/lessons/${FormationId}`
+        `/api/lessons/${FormationId}`
       );
       setLessons(response.data);
       console.log(response.data)
@@ -190,7 +190,7 @@ function MyFormationsDetails() {
 
   const handleDeleteConfirm = async () => {
     try {
-      await axios.delete(`http://localhost:5000/api/lessons/${lessonToDelete._id}`);
+      await axios.delete(`/api/lessons/${lessonToDelete._id}`);
       setLessons(lessons.filter((lesson) => lesson._id !== lessonToDelete._id));
       
       const updatedFormation = {

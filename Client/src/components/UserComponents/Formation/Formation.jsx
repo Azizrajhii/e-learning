@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { useMediaQuery } from "@mui/material";
+import { ArrowRight, BookOpen, Search, Users } from "lucide-react";
 import "./Formation.css";
-import UserIcon from "../images/UserIcon.png";
+import "./FormationCatalog.css";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import useFetchTrainer from "./../utils/useFetchTrainer.jsx";
@@ -35,8 +35,8 @@ const Card = ({ formation }) => {
   };
 
   const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString("fr-FR", options);
+    const options = { year: "numeric", month: "short", day: "numeric" };
+    return new Date(dateString).toLocaleDateString("en-GB", options);
   };
 
   const HeaderColor =
@@ -52,13 +52,18 @@ const Card = ({ formation }) => {
 
   const trainerId = formation?.InstructorId?._id || formation?.InstructorId;
   const { data } = useFetchTrainer(trainerId);
-  const instructorName = data?.lastName || formation?.InstructorId?.name || "Formateur";
+  const instructorName =
+    [data?.name, data?.lastName].filter(Boolean).join(" ") || formation?.InstructorId?.name || "Trainer";
   const instructorProfile = data?.profilePicture || formation?.InstructorId?.profilePicture;
   const enrolledCount = formation?.enrolledSeats?.length ?? 0;
   const maxSeats = formation?.maxSeats ?? 0;
 
+  const hasCover = !imageError && isValidImage(formation.coverImage);
+  const isFull = maxSeats > 0 && enrolledCount >= maxSeats;
+  const seatsPercent = maxSeats > 0 ? Math.min(100, Math.round((enrolledCount / maxSeats) * 100)) : 0;
+
   const handleClick = (e) => {
-    if (maxSeats > 0 && enrolledCount >= maxSeats) {
+    if (isFull) {
       e.preventDefault();
       setShowModal(true);
     }
@@ -71,45 +76,49 @@ const Card = ({ formation }) => {
   return (
     <>
       <Link
-        className="formation-card-link"
+        className="fc-card"
         to={`/SkillShareHub/Formation/${formation._id}`}
         onClick={handleClick}
       >
-        <div className="formation-card" style={{ borderLeft: `5px solid ${HeaderColor}` }}>
-          <div className="formation-card-top">
-            <div className="formation-card-icon">
-              <img
-                src={imageError || !isValidImage(formation.coverImage) ? defaultFormationImage : formation.coverImage}
-                alt={formation.title}
-                onError={() => setImageError(true)}
-              />
-            </div>
-            <div className="formation-card-main">
-              <span className="formation-card-badge">{formation.category || "Formation"}</span>
-              <h3 className="formation-card-title">{formation.title}</h3>
-              <p className="formation-card-description">{formation.description}</p>
-            </div>
-          </div>
+        <div className="fc-card-cover" style={{ "--fc-tint": HeaderColor }}>
+          <img
+            src={hasCover ? formation.coverImage : defaultFormationImage}
+            alt={formation.title}
+            className={hasCover ? "" : "fc-cover-fallback"}
+            onError={() => setImageError(true)}
+          />
+          <span className="fc-card-category">{formation.category || "Formation"}</span>
+          <span className="fc-card-status" style={{ background: getSituationColor(formation.status) }}>
+            {formation.status || "N/A"}
+          </span>
+        </div>
 
-          <div className="formation-card-meta-row">
-            <div className="formation-card-members">
-              <img src={UserIcon} alt="User Icon" />
-              <span>{enrolledCount} / {maxSeats}</span>
-            </div>
-            <div className="formation-card-status" style={{ background: getSituationColor(formation.status) }}>
-              {formation.status || "N/A"}
-            </div>
-          </div>
+        <div className="fc-card-body">
+          <h3 className="fc-card-title">{formation.title}</h3>
+          <p className="fc-card-description">{formation.description}</p>
 
-          <div className="formation-card-footer">
-            <div className="formation-card-author">
-              <GetProfilePicture data={{ ...data, profilePicture: instructorProfile }} className="author-avatar" />
-              <div>
-                <span className="author-name">{instructorName}</span>
-                <p className="author-date">Publiée le {formatDate(formation.createdAt)}</p>
-              </div>
+          <div className="fc-seats">
+            <div className="fc-seats-label">
+              <span>
+                <Users size={15} /> {enrolledCount} / {maxSeats} {isFull ? "· Full" : "seats"}
+              </span>
+              <span>{seatsPercent}%</span>
+            </div>
+            <div className="fc-seats-bar">
+              <span style={{ width: `${seatsPercent}%` }} className={isFull ? "full" : ""} />
             </div>
           </div>
+        </div>
+
+        <div className="fc-card-footer">
+          <GetProfilePicture data={{ ...data, profilePicture: instructorProfile }} className="fc-avatar" />
+          <div className="fc-author">
+            <span className="fc-author-name">{instructorName}</span>
+            <span className="fc-author-date">Published {formatDate(formation.createdAt)}</span>
+          </div>
+          <span className="fc-card-arrow">
+            <ArrowRight size={18} />
+          </span>
         </div>
       </Link>
       {showModal && <CourseFullModal closeModal={closeModal} />}
@@ -143,26 +152,22 @@ const CourseFullModal = ({ closeModal }) => {
 };
 
 const Formation = () => {
-  const isSmallScreen = useMediaQuery("(max-width: 768px)");
-  const isMediumScreen = useMediaQuery("(max-width: 1024px)");
   const [formations, setFormations] = useState([]);
   const [filteredFormations, setFilteredFormations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedLevel, setSelectedLevel] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   
   const token = localStorage.getItem("token");
 
-  const categories = ["all", "Programming", "Web Development", "Data Science", "Mobile"];
-  const levels = ["all", "Beginner", "Intermediate", "Advanced"];
+  const categories = ["all", ...new Set(formations.map((f) => f.category).filter(Boolean))];
 
   const fetchFormations = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/formations/GetAllFormations",
+        "/api/formations/GetAllFormations",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -179,13 +184,13 @@ const Formation = () => {
     }
   };
 
-  const applyFilters = (search, category, level, sort) => {
-    let result = formations;
+  const applyFilters = (search, category, sort) => {
+    let result = [...formations];
 
     if (search) {
       result = result.filter(f =>
-        f.title.toLowerCase().includes(search.toLowerCase()) ||
-        f.description.toLowerCase().includes(search.toLowerCase())
+        f.title?.toLowerCase().includes(search.toLowerCase()) ||
+        f.description?.toLowerCase().includes(search.toLowerCase())
       );
     }
 
@@ -209,80 +214,87 @@ const Formation = () => {
   }, []);
 
   useEffect(() => {
-    applyFilters(searchTerm, selectedCategory, selectedLevel, sortBy);
-  }, [searchTerm, selectedCategory, selectedLevel, sortBy, formations]);
+    applyFilters(searchTerm, selectedCategory, sortBy);
+  }, [searchTerm, selectedCategory, sortBy, formations]);
 
   return (
-    <div className="formation-page-container">
-      <div className="formation-header">
-        <h1>Formations</h1>
-        <p>Discover and explore our curated learning paths</p>
-      </div>
+    <div className="fc-page">
+      <header className="fc-hero">
+        <div>
+          <span className="fc-hero-eyebrow">
+            <BookOpen size={16} /> Course catalog
+          </span>
+          <h1>Find your next skill</h1>
+          <p>Discover and explore our curated learning paths, built by expert trainers.</p>
+        </div>
+        <div className="fc-hero-count">
+          <strong>{formations.length}</strong>
+          <span>courses available</span>
+        </div>
+      </header>
 
-      <div className="formation-controls">
-        <div className="search-box">
+      <div className="fc-toolbar">
+        <div className="fc-search">
+          <Search size={18} />
           <input
             type="text"
             placeholder="Search formations..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
           />
-          <span className="search-icon">🔍</span>
         </div>
 
-        <div className="filters-group">
-          <select 
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="filter-select"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>
-                {cat === "all" ? "All Categories" : cat}
-              </option>
-            ))}
-          </select>
+        <select
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+          className="fc-select"
+        >
+          <option value="newest">Newest First</option>
+          <option value="popular">Most Popular</option>
+          <option value="available">Most Available</option>
+        </select>
+      </div>
 
-          <select 
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="filter-select"
-          >
-            <option value="newest">Newest First</option>
-            <option value="popular">Most Popular</option>
-            <option value="available">Most Available</option>
-          </select>
+      {categories.length > 1 && (
+        <div className="fc-chips">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              className={`fc-chip ${selectedCategory === cat ? "active" : ""}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat === "all" ? "All Categories" : cat}
+            </button>
+          ))}
         </div>
-      </div>
+      )}
 
-      <div
-        className="formation-grid"
-        style={{
-          alignItems: filteredFormations.length === 0 ? "center" : "start",
-          minHeight: filteredFormations.length === 0 ? "60vh" : "auto",
-        }}
-      >
-        {filteredFormations.length === 0 ? (
-          <div className="FormationPage-empty-state-container" style={{ gridColumn: "1 / -1" }}>
-            <img 
-              src={unavailableFile} 
-              alt="No formations available"
-              className="FormationPage-empty-state-image"
-            />
-            <h2 className="FormationPage-empty-state-title">No Formations Found</h2>
-            <p className="FormationPage-empty-state-message">
-              Try adjusting your filters or search criteria
-            </p>
-          </div>
-        ) : (
-          <>
-            {filteredFormations.map((formation, index) => (
-              <Card key={index} formation={formation} />
-            ))}
-          </>
-        )}
-      </div>
+      {loading ? (
+        <div className="fc-grid">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="fc-card fc-skeleton" />
+          ))}
+        </div>
+      ) : filteredFormations.length === 0 ? (
+        <div className="FormationPage-empty-state-container">
+          <img
+            src={unavailableFile}
+            alt="No formations available"
+            className="FormationPage-empty-state-image"
+          />
+          <h2 className="FormationPage-empty-state-title">{error || "No Formations Found"}</h2>
+          <p className="FormationPage-empty-state-message">
+            Try adjusting your filters or search criteria
+          </p>
+        </div>
+      ) : (
+        <div className="fc-grid">
+          {filteredFormations.map((formation) => (
+            <Card key={formation._id} formation={formation} />
+          ))}
+        </div>
+      )}
     </div>
   );
 };

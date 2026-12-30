@@ -1,7 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import "./Login.css";
-import { CiMail } from "react-icons/ci";
+import {
+  Award,
+  BookOpen,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  ScanFace,
+  Users,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { PublicClientApplication } from "@azure/msal-browser";
 import { config } from "./config";
@@ -10,7 +19,8 @@ import LogoSopra from "./../UserComponents/images/LS.png";
 import FaceIDAnimation from "./FaceIDAnimation"; 
 
 export default function LoginPage() {
-  const [showFaceID, setShowFaceID] = useState(true); 
+  const [showFaceID, setShowFaceID] = useState(false);
+  const closeFaceID = useCallback(() => setShowFaceID(false), []);
   const [theme, setTheme] = useState(localStorage.getItem("theme-mode") || "light");
 
   useEffect(() => {
@@ -85,7 +95,7 @@ export default function LoginPage() {
       console.log("Display Name:", account.name);
   
       const userResponse = await fetch(
-        "http://localhost:5000/api/user/microsoft-login",
+        "/api/user/microsoft-login",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -119,7 +129,7 @@ export default function LoginPage() {
       } else {
         localStorage.removeItem("rememberedEmail");
       }
-      const response = await fetch("http://localhost:5000/api/user/login", {
+      const response = await fetch("/api/user/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -146,45 +156,67 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-page-wrapper">
-      
-      {/* Face ID en haut du formulaire */}
-      {showFaceID && (
-        <div className="faceid-container">
-          <FaceIDAnimation />
-        </div>
-      )}
+    <div className="login-page">
+      {showFaceID && <FaceIDAnimation onClose={closeFaceID} />}
 
-      <div className="login-content-container">
-        <div className="login-decorative-elements">
-          <div className="login-decor-circle-large"></div>
-          <div className="login-decor-circle-medium"></div>
-          <div className="login-decor-circle-small"></div>
-          <div className="login-decor-circle-right"></div>
+      <aside className="login-brand">
+        <div className="login-brand-logo">
+          <img src={LogoSopra} alt="" />
+          <div>
+            <strong>SkillShare Hub</strong>
+            <span>LEARNING PLATFORM</span>
+          </div>
         </div>
 
-        <div className="login-welcome-section">
-          <img src={LogoSopra} alt="" className="login-welcome-image" />
-          <h1 className="login-welcome-title">WELCOME</h1>
-          <h2 className="login-welcome-subtitle">TO SKILLSHARE HUB</h2>
-          <p className="login-welcome-text">
-            Connect with professionals and share your skills in our collaborative platform
+        <div className="login-brand-body">
+          <h1>
+            Learn new skills,
+            <br />
+            <span>grow your career.</span>
+          </h1>
+          <p>
+            Courses from expert trainers, quizzes to test yourself and a community
+            to learn with, all in one place.
           </p>
+
+          <ul className="login-benefits">
+            <li>
+              <span><BookOpen size={18} /></span>
+              Guided courses with videos and quizzes
+            </li>
+            <li>
+              <span><Award size={18} /></span>
+              Certificates when you complete a course
+            </li>
+            <li>
+              <span><Users size={18} /></span>
+              Live workshops and a Q&amp;A community
+            </li>
+          </ul>
         </div>
 
-        <div className="login-form-container">
-          <h1 className="login-form-title">Sign in</h1>
+        <div className="login-brand-quote">
+          <p>“I finished Python for Beginners in three weeks and now automate our monthly HR reports.”</p>
+          <span>Yasmine G. · Junior Data Analyst</span>
+        </div>
+      </aside>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="login-form">
-            <div className="login-input-group">
-              <label htmlFor="email" className="login-input-label">Email</label>
-              <div className="login-input-with-icon">
+      <main className="login-main">
+        <div className="login-card">
+          <h2 className="login-title">Welcome back 👋</h2>
+          <p className="login-subtitle">Sign in to continue learning.</p>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
+            <div className="login-field">
+              <label htmlFor="email">Email</label>
+              <div className="login-input">
+                <Mail size={18} />
                 <input
                   name="email"
-                  placeholder="Enter your email"
+                  placeholder="you@company.com"
                   type="email"
                   id="email"
-                  className="login-input-field"
+                  autoComplete="email"
                   {...register("email", {
                     required: "Email is required",
                     pattern: {
@@ -193,21 +225,24 @@ export default function LoginPage() {
                     }
                   })}
                 />
-                <CiMail className="login-input-icon" />
               </div>
-              {errors.email && (
-                <span className="login-error-message">{errors.email.message}</span>
-              )}
+              {errors.email && <span className="login-error">{errors.email.message}</span>}
             </div>
 
-            <div className="login-input-group">
-              <label htmlFor="password" className="login-input-label">Password</label>
-              <div className="login-input-with-icon">
+            <div className="login-field">
+              <div className="login-label-row">
+                <label htmlFor="password">Password</label>
+                <Link to="/resetpassword" className="login-link">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="login-input">
+                <Lock size={18} />
                 <input
                   type={isPasswordVisible ? "text" : "password"}
                   placeholder="Enter your password"
                   id="password"
-                  className="login-input-field"
+                  autoComplete="current-password"
                   {...register("password", {
                     required: "Password is required",
                     minLength: {
@@ -216,70 +251,64 @@ export default function LoginPage() {
                     },
                   })}
                 />
-                <button 
-                  type="button" 
-                  className="login-password-toggle"
+                <button
+                  type="button"
+                  className="login-eye"
                   onClick={togglePasswordVisibility}
+                  aria-label={isPasswordVisible ? "Hide password" : "Show password"}
                 >
-                  👁
+                  {isPasswordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {errors.password && (
-                <span className="login-error-message">{errors.password.message}</span>
-              )}
-
-              <div className="login-options-row">
-                <label className="login-remember-me">
-                  <input
-                    type="checkbox"
-                    className="login-remember-checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                  />
-                  Remember me
-                </label>
-
-                <Link to="/resetpassword" className="login-forgot-password">
-                  Forgot password?
-                </Link>
-              </div>
+              {errors.password && <span className="login-error">{errors.password.message}</span>}
             </div>
 
-            <div className="login-action-buttons">
-              <button 
-                type="submit" 
-                className="login-primary-button"
-                disabled={isLoggingIn}
-              >
-                {isLoggingIn ? 'Signing In...' : 'Sign In'}
-              </button>
+            <label className="login-remember">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              Remember me
+            </label>
 
-              <div className="login-separator">
-                <span className="login-separator-line"></span>
-                <span className="login-separator-text">OR</span>
-                <span className="login-separator-line"></span>
-              </div>
+            <button type="submit" className="login-submit" disabled={isLoggingIn}>
+              {isLoggingIn ? "Signing in..." : "Sign in"}
+            </button>
 
-              <button 
-                type="button" 
-                className="login-microsoft-button"
+            <div className="login-separator">
+              <span>or continue with</span>
+            </div>
+
+            <div className="login-alt">
+              <button
+                type="button"
+                className="login-alt-button"
                 onClick={loginWithMicrosoft}
                 disabled={isLoggingIn}
               >
-                <img src={MicrosoftIcon} alt="Microsoft logo" className="login-microsoft-icon" />
-                Sign in with Microsoft
+                <img src={MicrosoftIcon} alt="" />
+                Microsoft
+              </button>
+              <button
+                type="button"
+                className="login-alt-button"
+                onClick={() => setShowFaceID(true)}
+              >
+                <ScanFace size={18} />
+                Face ID
               </button>
             </div>
           </form>
 
-          <p className="login-signup-prompt">
-            Don't have an account?{' '}
-            <Link to="/signup" className="login-signup-link">
-              Register
+          <p className="login-signup">
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="login-link">
+              Create one
             </Link>
           </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

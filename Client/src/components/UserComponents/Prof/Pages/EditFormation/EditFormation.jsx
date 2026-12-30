@@ -75,7 +75,7 @@ function EditFormation() {
     try {
       if (isEditMode) {
         await axios.put(
-          `http://localhost:5000/api/formations/${FormationId}`,
+          `/api/formations/${FormationId}`,
           formDataToSend,
           {
             headers: {
@@ -86,7 +86,7 @@ function EditFormation() {
         );
       } else {
         const response = await axios.post(
-          `http://localhost:5000/api/formations/create`,
+          `/api/formations/create`,
           formDataToSend,
           {
             headers: {
@@ -120,7 +120,7 @@ function EditFormation() {
         setIsLoading(true);
         try {
           const response = await axios.get(
-            `http://localhost:5000/api/formations/${FormationId}`,
+            `/api/formations/${FormationId}`,
             headers
           );
           const data = response.data;

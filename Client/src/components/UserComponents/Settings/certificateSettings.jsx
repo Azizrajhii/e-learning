@@ -39,7 +39,7 @@ const CertificateSettings = () => {
     const fetchCertificates = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:5000/api/certificates",
+          "/api/certificates",
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -143,7 +143,7 @@ const CertificateSettings = () => {
     formData.append("date", currentCertificate.date);
 
     const response = await axios.post(
-      "http://localhost:5000/api/certificates/external",
+      "/api/certificates/external",
       formData,
       {
         headers: {
@@ -171,7 +171,7 @@ const CertificateSettings = () => {
       formData.append("date", currentCertificate.date);
 
     const response = await axios.put(
-      `http://localhost:5000/api/certificates/updateMyCertificate/${currentCertificate.id}`,
+      `/api/certificates/updateMyCertificate/${currentCertificate.id}`,
       formData,
       {
         headers: {

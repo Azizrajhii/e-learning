@@ -4,7 +4,7 @@ import axios from "axios";
 import "./NotificationList.css";
 import GetProfilePicture from "./../utils/GetProfilePicture.jsx";
 
-const socket = io("http://localhost:5000", {
+const socket = io({
   withCredentials: true,
 });
 
@@ -23,7 +23,7 @@ export default function NotificationList({
 
       try {
         const response = await axios.get(
-          `http://localhost:5000/api/notifications`,
+          `/api/notifications`,
           {
             withCredentials: true,
             headers: {
@@ -63,7 +63,7 @@ export default function NotificationList({
   }, [onClose, notificationButtonRef]);
 
   useEffect(() => {
-    const socket = io("http://localhost:5000", { withCredentials: true });
+    const socket = io({ withCredentials: true });
 
     const handleNewNotification = (notif) => {
       setNotifications((prev) => [notif, ...prev]);
@@ -81,7 +81,7 @@ export default function NotificationList({
   const markAllAsRead = async () => {
     try {
       await axios.post(
-        `http://localhost:5000/api/notifications/mark-all-read`,
+        `/api/notifications/mark-all-read`,
         {},
         {
           withCredentials: true,

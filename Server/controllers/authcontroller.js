@@ -19,7 +19,8 @@ const { incrementVisitCount } = require("../statistiques/visitCounter");
 // Twilio setup
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
-const client = new twilio(accountSid, authToken);
+// Twilio is optional: without credentials the app still starts and SMS sending is skipped.
+const client = accountSid && authToken ? new twilio(accountSid, authToken) : null;
 
 // Email transporter (Mailtrap for testing)
 

@@ -46,7 +46,7 @@ const Calendar = () => {
 
   const fetchEvents = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/events", {
+      const res = await axios.get("/api/events", {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
@@ -72,7 +72,7 @@ const Calendar = () => {
     if (!newEvent.title) return;
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/events",
+        "/api/events",
         {
           title: newEvent.title,
           description: newEvent.description,
@@ -100,7 +100,7 @@ const Calendar = () => {
   const handleDeleteEvent = async () => {
     try {
       const response = await axios.delete(
-        `http://localhost:5000/api/events/${eventToDelete}`,
+        `/api/events/${eventToDelete}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

@@ -23,7 +23,7 @@ function MyFormations() {
     const fetchFormations = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:5000/api/formations/MyFormations",
+          "/api/formations/MyFormations",
           headers
         ); // Adjust this endpoint if needed
         setFormations(response.data);

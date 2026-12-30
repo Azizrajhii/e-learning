@@ -52,7 +52,7 @@ $border-radius: 12px;
 $transition: all 0.3s ease;
 
 .formation-details {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--ss-font);
   margin: 0 auto;
   padding: 2rem;
   color: var(--text-color);

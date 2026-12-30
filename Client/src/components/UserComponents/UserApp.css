@@ -1,49 +1,17 @@
-:root {
-  --light-background: linear-gradient(-45deg, #f5f7fa, #babcc1);
-  --dark-background: #5c5c5c;
-  --light-text-color: #333;
-  --dark-text-color: #ecf0f1;
-}
-
-[data-theme="light"] {
-  --background: var(--light-background);
-  --text-color: var(--light-text-color);
-}
-
-[data-theme="dark"] {
-  --background: var(--dark-background);
-  --text-color: var(--dark-text-color);
-}
-
-
-/* Conteneur principal */
+/* Conteneur principal — couleurs dans src/theme.css */
 .app-container {
   position: relative;
   display: flex;
   height: 100vh;
   width: 100vw;
-  background: var(--background);
+  color: var(--ss-text);
+  background:
+    radial-gradient(900px 500px at 85% -10%, var(--ss-bg-glow-1), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, var(--ss-bg-glow-2), transparent 60%),
+    var(--ss-bg);
   flex-direction: column;
   overflow: hidden;
-  animation: morphingGradient 60s ease infinite;
-  background-size: 400% 400%; /* Permet au gradient de se déplacer */
 }
-
-
-/* Animation du mouvement du gradient */
-@keyframes morphingGradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 100%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-
 
 /* Barre de navigation */
 .appbar {
@@ -55,21 +23,15 @@
   /* S'assure que l'AppBar est au-dessus des autres éléments */
 }
 
-/* Sidebar */
-.sidebar {
-  background: #3d3d3d;
-  z-index: 1100;
-
-}
 
 /* Default content styles */
 .content {
-  margin-left: 75px;
+  margin-left: 80px;
   margin-top: 0;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 100vh;
-  padding: 20px 50px;
+  padding: 24px 48px 48px;
   background: transparent;
   word-wrap: break-word;
   white-space: normal;
@@ -77,7 +39,7 @@
 
 /* Conditional styles when .app-container has an AppBar */
 .content-app {
-  margin-top: 70px;
+  margin-top: 72px;
   min-height: calc(100vh - 60px);
 }
 .No-app-container .content {
@@ -91,19 +53,17 @@
 }
 
 .content::-webkit-scrollbar-track {
-  background: #dddeea;
-  /* Couleur de fond de la piste */
-  border-radius: 5px;
+  background: transparent;
 }
 
 .content::-webkit-scrollbar-thumb {
-  background-color: #3d3d3d8a;
+  background-color: color-mix(in srgb, var(--ss-primary) 35%, transparent);
   /* Couleur de la barre de défilement */
   border-radius: 5px;
 }
 
 .content::-webkit-scrollbar-thumb:hover {
-  background-color: #3d3d3d;
+  background-color: var(--ss-primary);
   /* Couleur au survol */
 }
 
@@ -114,7 +74,7 @@
   justify-content: center;
   height: 100vh;
   width: 100vw;
-  background: linear-gradient(-45deg, #3d3d3d, #1a1a1a, #3d3d3d, #1a1a1a);
+  background: linear-gradient(-45deg, #17153b, #3b2fb5, #6d4cf0, #17153b);
   background-size: 400% 400%;
   animation: gradientBG 10s ease infinite;
   overflow: hidden;
@@ -133,9 +93,13 @@
 }
 
 .rotating-logo {
-  width: 100px;
-  height: 100px;
-  animation: rotate 3s linear infinite, scale 2s ease-in-out infinite;
+  width: 96px;
+  height: 96px;
+  padding: 14px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: scale 2s ease-in-out infinite;
 }
 
 @keyframes rotate {
@@ -167,8 +131,8 @@
 }
 
 .sopra-hr {
-  letter-spacing: 0.6px;
-  font-size: 39px;
+  letter-spacing: -0.5px;
+  font-size: 40px;
   font-weight: 800;
   color: white;
   opacity: 0;
@@ -177,9 +141,11 @@
 }
 
 .software {
-  font-size: 30px;
+  margin-top: 4px;
+  font-size: 16px;
   font-weight: 600;
-  color: white;
+  letter-spacing: 1.5px;
+  color: #d6ccff;
   opacity: 0;
   animation: fadeIn 0.5s ease-in forwards, slideIn 0.5s ease-in forwards;
   animation-delay: 0.9s;

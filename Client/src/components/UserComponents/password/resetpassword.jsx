@@ -39,7 +39,7 @@ export default function ResetPasswordFlow() {
       }
   
       const endpoint = isEmail ? "checkEmail" : "checkNum";
-      const response = await fetch(`http://localhost:5000/api/user/${endpoint}`, {
+      const response = await fetch(`/api/user/${endpoint}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -53,7 +53,7 @@ export default function ResetPasswordFlow() {
         setEmail(isEmail ? contact : "");
         setTimer(15);
   
-        const codeResponse = await fetch("http://localhost:5000/api/user/forgot-password", {
+        const codeResponse = await fetch("/api/user/forgot-password", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -88,7 +88,7 @@ export default function ResetPasswordFlow() {
 
   const handlePasswordSubmit = async (data) => {
     try {
-      const response = await fetch("http://localhost:5000/api/user/reset-password", {
+      const response = await fetch("/api/user/reset-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

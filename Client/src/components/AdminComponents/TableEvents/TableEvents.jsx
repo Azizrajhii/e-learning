@@ -51,7 +51,7 @@ export default function TableEvents() {
   const fetchEvents = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/api/events/adminevents");
+      const response = await fetch("/api/events/adminevents");
       const data = await response.json();
       const formattedEvents = data.map(event => ({
         ...event,
@@ -110,7 +110,7 @@ export default function TableEvents() {
       try {
         setIsLoading(true);
         const eventId = filteredEvents[index]._id;
-        const response = await fetch(`http://localhost:5000/api/events/update-event/${eventId}`, {
+        const response = await fetch(`/api/events/update-event/${eventId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
@@ -146,7 +146,7 @@ export default function TableEvents() {
           setIsLoading(true);
           const eventId = filteredEvents[index]._id;
           const response = await fetch(
-            `http://localhost:5000/api/events/delete-event/${eventId}`,
+            `/api/events/delete-event/${eventId}`,
             { method: "DELETE" }
           );
           if (response.ok) {
@@ -192,7 +192,7 @@ export default function TableEvents() {
     try {
       setIsLoading(true);
 
-      const response = await fetch("http://localhost:5000/api/events/admin", {
+      const response = await fetch("/api/events/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

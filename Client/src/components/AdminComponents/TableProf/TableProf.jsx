@@ -12,7 +12,7 @@ function TableProf() {
     const fetchFormations = async () => {
       try {
         setLoading(true);
-        const res = await fetch('http://localhost:5000/api/formations/alladmin');
+        const res = await fetch('/api/formations/alladmin');
         if (!res.ok) throw new Error('Erreur lors du chargement des formations');
         const data = await res.json();
         setFormations(data);
@@ -27,7 +27,7 @@ function TableProf() {
 
   const handleStatusUpdate = async (id, accepted) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/formations/${id}/status`, {
+      const res = await fetch(`/api/formations/${id}/status`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

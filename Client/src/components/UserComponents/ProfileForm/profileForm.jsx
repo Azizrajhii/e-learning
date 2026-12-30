@@ -36,7 +36,7 @@ export default function ProfileForm() {
   // Load existing profile
   useEffect(() => {
     if (userId) {
-fetch(`http://localhost:5000/api/profile/user/${userId}`)
+fetch(`/api/profile/user/${userId}`)
         .then((res) => {
           if (!res.ok) throw new Error("Error fetching profile");
           return res.json();
@@ -72,7 +72,7 @@ fetch(`http://localhost:5000/api/profile/user/${userId}`)
     console.log(profile);
     try {
       const response = await fetch(
-        `http://localhost:5000/api/profile/${userId}`,
+        `/api/profile/${userId}`,
         {
           method: "PUT",
           headers: {

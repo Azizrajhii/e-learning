@@ -68,7 +68,7 @@ const AppBar = () => {
 
   // Dans AppBar.jsx
 useEffect(() => {
-  const socket = io("http://localhost:5000", { withCredentials: true });
+  const socket = io({ withCredentials: true });
 
   const handleNewNotification = (notif) => {
     setNotificationCount(prev => prev + 1);
@@ -80,7 +80,7 @@ useEffect(() => {
   const fetchInitialCount = async () => {
     try {
       const response = await axios.get(
-        "http://localhost:5000/api/notifications/unread-count",
+        "/api/notifications/unread-count",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

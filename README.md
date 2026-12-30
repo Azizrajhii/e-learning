@@ -298,7 +298,7 @@ MongoDB connection is configured in `Server/config/db.js`. Update the connection
 ```bash
 npm start          # Start production server
 npm run dev        # Start development server with auto-reload
-npm run seed:test  # Seed database with test data
+npm run seed:demo  # Load the realistic demo dataset (replaces old seed data)
 npm test           # Run tests (configure as needed)
 ```
 

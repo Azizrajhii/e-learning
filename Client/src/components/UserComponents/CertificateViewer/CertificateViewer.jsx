@@ -50,7 +50,7 @@ const CertificateViewer = () => {
       try {
         setLoading(true);
         const response = await axios.get(
-          `http://localhost:5000/api/certificates/${certificateId}`,
+          `/api/certificates/${certificateId}`,
           {
             headers: {
               Authorization: `Bearer ${localStorage.getItem("token")}`,

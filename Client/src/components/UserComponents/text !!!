@@ -155,7 +155,7 @@ const [loading, setLoading] = useState(true);
 
 const fetchData = async () => {
   try {
-    const response = await axios.get("http://localhost:5000/api/fake-data");
+    const response = await axios.get("/api/fake-data");
     setData(response.data);
     console.log(response.data);
     setLoading(false);

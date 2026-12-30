@@ -99,7 +99,7 @@ const AccountSettings = () => {
   }
 
   try {
-    const response = await axios.put("http://localhost:5000/api/user/update-descriptor", {
+    const response = await axios.put("/api/user/update-descriptor", {
       userId,
       descriptor,
     });
@@ -142,14 +142,14 @@ const AccountSettings = () => {
     setServerError(null);
     try {
       if (data.email) {
-        await axios.put("http://localhost:5000/api/user/update-email", {
+        await axios.put("/api/user/update-email", {
           userId,
           newEmail: data.email,
         });
       }
 
       if (data.password) {
-        await axios.put("http://localhost:5000/api/user/update-password", {
+        await axios.put("/api/user/update-password", {
           userId,
           newPassword: data.password,
         });

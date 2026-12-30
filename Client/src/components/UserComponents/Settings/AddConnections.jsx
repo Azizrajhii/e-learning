@@ -182,7 +182,7 @@ const AddConnections = () => {
   const fetchConnections = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/ConnectionPlatform/getSocials`,
+        `/api/ConnectionPlatform/getSocials`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -198,7 +198,7 @@ const AddConnections = () => {
   const handleConnect = async (ConnectionId) => {
     try {
       const res = await axios.post(
-        `http://localhost:5000/api/ConnectionPlatform/patchSocials/${ConnectionId}/status`,
+        `/api/ConnectionPlatform/patchSocials/${ConnectionId}/status`,
         {},
         {
           method: "PATCH",
@@ -219,7 +219,7 @@ const AddConnections = () => {
   const handleDeleteConnection = async (ConnectionId) => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/ConnectionPlatform/deleteSocials/${ConnectionId}`,
+        `/api/ConnectionPlatform/deleteSocials/${ConnectionId}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

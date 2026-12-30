@@ -1,0 +1,66 @@
+/* SkillShare Hub design tokens — shared by the learner space */
+:root,
+[data-theme="light"] {
+  --ss-font: "Plus Jakarta Sans", "Poppins", system-ui, sans-serif;
+
+  --ss-primary: #5b4cf0;
+  --ss-primary-strong: #4836d9;
+  --ss-primary-soft: #eeebff;
+  --ss-accent: #ff8a3d;
+  --ss-accent-soft: #fff1e6;
+  --ss-success: #16a34a;
+  --ss-success-soft: #e7f8ee;
+  --ss-info: #0ea5e9;
+  --ss-info-soft: #e3f5fd;
+  --ss-pink: #ec4899;
+  --ss-pink-soft: #fde7f3;
+
+  --ss-gradient: linear-gradient(135deg, #5b4cf0 0%, #8b5cf6 55%, #c084fc 100%);
+  --ss-gradient-warm: linear-gradient(135deg, #ff8a3d 0%, #ff5e7e 100%);
+
+  --ss-bg: #f6f6fb;
+  --ss-bg-glow-1: rgba(139, 92, 246, 0.12);
+  --ss-bg-glow-2: rgba(14, 165, 233, 0.10);
+  --ss-surface: #ffffff;
+  --ss-surface-muted: #f1f1f8;
+  --ss-border: #e6e6f0;
+  --ss-text: #1b1a33;
+  --ss-text-muted: #64647d;
+
+  --ss-radius-sm: 10px;
+  --ss-radius: 16px;
+  --ss-radius-lg: 24px;
+  --ss-shadow-sm: 0 1px 2px rgba(27, 26, 51, 0.06);
+  --ss-shadow: 0 8px 24px rgba(27, 26, 51, 0.08);
+  --ss-shadow-lg: 0 18px 48px rgba(91, 76, 240, 0.18);
+
+  --ss-sidebar-bg: #17153b;
+  --ss-sidebar-text: #c9c7ef;
+  --ss-appbar-bg: rgba(246, 246, 251, 0.78);
+}
+
+[data-theme="dark"] {
+  --ss-primary: #8b7dff;
+  --ss-primary-strong: #a397ff;
+  --ss-primary-soft: rgba(139, 125, 255, 0.16);
+  --ss-accent-soft: rgba(255, 138, 61, 0.16);
+  --ss-success-soft: rgba(22, 163, 74, 0.18);
+  --ss-info-soft: rgba(14, 165, 233, 0.16);
+  --ss-pink-soft: rgba(236, 72, 153, 0.16);
+
+  --ss-bg: #0f0e1f;
+  --ss-bg-glow-1: rgba(139, 92, 246, 0.18);
+  --ss-bg-glow-2: rgba(14, 165, 233, 0.08);
+  --ss-surface: #1a1930;
+  --ss-surface-muted: #23223d;
+  --ss-border: #2e2d4a;
+  --ss-text: #f1f0ff;
+  --ss-text-muted: #a5a4c4;
+
+  --ss-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ss-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ss-shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.45);
+
+  --ss-sidebar-bg: #0b0a1a;
+  --ss-appbar-bg: rgba(15, 14, 31, 0.78);
+}

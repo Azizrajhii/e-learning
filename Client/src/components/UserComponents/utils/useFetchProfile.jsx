@@ -8,7 +8,7 @@ export default function useFetchProfileData({Id}) {
 
   const fetchProfileData = async (Id) => {
     try {
-      const response = await axios.get(`http://localhost:5000/api/profile/${Id}`);
+      const response = await axios.get(`/api/profile/${Id}`);
 
       if (response.status !== 200) {
         throw new Error("Failed to fetch user data");

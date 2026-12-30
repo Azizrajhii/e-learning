@@ -29,7 +29,7 @@ const ArticleInfos = ({ article }) => {
   const checkIfLiked = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/articles/liked/${article._id}`,
+        `/api/articles/liked/${article._id}`,
         headers
       );
       setLiked(response.data.liked);
@@ -41,7 +41,7 @@ const ArticleInfos = ({ article }) => {
   const checkIfSaved = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/articles/saved/${article._id}`,
+        `/api/articles/saved/${article._id}`,
         headers
       );
       setSaved(response.data.saved);
@@ -55,7 +55,7 @@ const ArticleInfos = ({ article }) => {
       if (liked) {
         // Un-like the article
         await axios.delete(
-          `http://localhost:5000/api/articles/liked/${article._id}`,
+          `/api/articles/liked/${article._id}`,
           headers
         );
         setLiked(false);
@@ -63,7 +63,7 @@ const ArticleInfos = ({ article }) => {
       } else {
         // Like the article
         await axios.post(
-          `http://localhost:5000/api/articles/liked/${article._id}`,
+          `/api/articles/liked/${article._id}`,
           {},
           headers
         );
@@ -121,14 +121,14 @@ const ArticleInfos = ({ article }) => {
       if (saved) {
         // Unsave the article
         await axios.delete(
-          `http://localhost:5000/api/articles/saved/${article._id}`,
+          `/api/articles/saved/${article._id}`,
           headers
         );
         setSaved(false);
       } else {
         // Save the article
         await axios.post(
-          `http://localhost:5000/api/articles/saved/${article._id}`,
+          `/api/articles/saved/${article._id}`,
           {},
           headers
         );

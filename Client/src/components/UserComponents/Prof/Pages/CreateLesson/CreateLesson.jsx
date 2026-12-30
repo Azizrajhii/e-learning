@@ -60,7 +60,7 @@ export default function CreateLesson() {
 
     try {
       const response = await axios.post(
-        "http://localhost:5000/api/lessons",
+        "/api/lessons",
         formData,
         {
           headers: {

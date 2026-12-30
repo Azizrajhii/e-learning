@@ -1,7 +1,24 @@
-import pdp from './../images/pdp.jpg';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
+import GetProfilePicture from './../utils/GetProfilePicture.jsx';
 
 const FAQSidebar = () => {
+    const [trending, setTrending] = useState([]);
+    const [contributors, setContributors] = useState([]);
+
+    useEffect(() => {
+        const headers = { Authorization: `Bearer ${localStorage.getItem('token')}` };
+
+        axios.get('/api/articles/trending-questions', { headers })
+            .then((res) => setTrending(res.data.slice(0, 4)))
+            .catch((err) => console.error('Error fetching trending questions:', err));
+
+        axios.get('/api/articles/top-contributors', { headers })
+            .then((res) => setContributors(res.data.slice(0, 4)))
+            .catch((err) => console.error('Error fetching top contributors:', err));
+    }, []);
+
     return (
         <div className="faq-sidebar">
             <Link to="/SkillShareHub/saved">
@@ -11,14 +28,20 @@ const FAQSidebar = () => {
             </Link>
             <h2>🔥 Trending Questions</h2>
             <ul className='faq-sideBar-Trending'>
-                <li>What’s the best JS framework?</li>
-                <li>How do I start coding?</li>
-                <li>Best resources for backend dev?</li>
+                {trending.map((article) => (
+                    <li key={article._id}>
+                        <Link to={`/SkillShareHub/Article/${article._id}`}>{article.title}</Link>
+                    </li>
+                ))}
             </ul>
             <h2>🏆 Top Contributors</h2>
             <ul className='faq-sideBar-Contributors'>
-                <li><img src={pdp} alt="User" /><span>Marzouk Houssem Eddine</span></li>
-                <li><img src={pdp} alt="User" /><span>Aziz Rajhi</span></li>
+                {contributors.map((user) => (
+                    <li key={user.userId}>
+                        <GetProfilePicture data={user} className="" />
+                        <span>{user.name} {user.lastName}</span>
+                    </li>
+                ))}
             </ul>
         </div>
     );

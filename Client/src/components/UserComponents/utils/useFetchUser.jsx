@@ -8,7 +8,7 @@ export default function useFetchUser() {
 
   const fetchUserData = async (token) => {
     try {
-      const response = await axios.get("http://localhost:5000/api/profile", {
+      const response = await axios.get("/api/profile", {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",

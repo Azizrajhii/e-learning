@@ -38,7 +38,7 @@ function savedPage() {
 
   const fetchAllSaved = async () => {
     try {
-      const response = await axios.get("http://localhost:5000/api/articles/saved", headers);
+      const response = await axios.get("/api/articles/saved", headers);
       if (response.data) {
         setSavedArticles(response.data)
       }

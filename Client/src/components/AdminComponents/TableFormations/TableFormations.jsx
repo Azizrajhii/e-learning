@@ -29,7 +29,7 @@ export default function TableFormations() {
   const fetchFormations = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/api/formations/alladmin");
+      const response = await fetch("/api/formations/alladmin");
       const data = await response.json();
 
       // Formatage des données pour extraire le nom de l'instructeur
@@ -134,7 +134,7 @@ export default function TableFormations() {
         })) || []
       };
 
-      const response = await fetch("http://localhost:5000/api/formations/update", {
+      const response = await fetch("/api/formations/update", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -176,7 +176,7 @@ export default function TableFormations() {
         setIsLoading(true);
         const formationId = filteredFormations[index]._id;
         const response = await fetch(
-          `http://localhost:5000/api/formations/delete/${formationId}`,
+          `/api/formations/delete/${formationId}`,
           { method: "DELETE" }
         );
         if (response.ok) {

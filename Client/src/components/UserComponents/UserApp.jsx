@@ -43,7 +43,7 @@ const UserApp = () => {
   }, [theme]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 3000);
+    const timer = setTimeout(() => setIsLoading(false), 1800);
     return () => clearTimeout(timer);
   }, []);
 
@@ -51,8 +51,8 @@ const UserApp = () => {
     <div className={`loading-screen ${!isLoading ? "fade-out" : ""}`}>
       <img src={logo} alt="Logo" className="rotating-logo" />
       <div className="text-">
-        <span className="sopra-hr">Sopra hr</span>
-        <span className="software">SOFTWARE</span>
+        <span className="sopra-hr">SkillShare Hub</span>
+        <span className="software">Learn · Practice · Grow</span>
       </div>
     </div>
   );
@@ -65,7 +65,7 @@ const UserApp = () => {
       ) : (
         <>
           {hasAppBar && <AppBar className="appbar" />}
-          <SideBar className="sidebar" />
+          <SideBar />
           <div className={`content ${hasAppBar ? "content-app" : ""}`}>
             <ChatBox />
             <Routes>

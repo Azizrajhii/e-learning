@@ -8,7 +8,7 @@ export default function useFetchTrainer(trainerID) {
 
   const fetchTrainerData = async (trainerID) => {
     try {
-      const response = await axios.get("http://localhost:5000/api/getTrainerByID", {
+      const response = await axios.get("/api/getTrainerByID", {
         params: { trainerID },
       });
 

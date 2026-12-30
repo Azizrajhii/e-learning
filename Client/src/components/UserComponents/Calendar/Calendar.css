@@ -3,12 +3,12 @@
   --bg-color: #f9fbfd;
   --text-color: #2d3748;
   --text-secondary: #4a5568;
-  --primary-color: #4299e1;
-  --primary-hover: #3182ce;
+  --primary-color: var(--ss-primary);
+  --primary-hover: var(--ss-primary-strong);
   --card-bg: white;
-  --card-hover: #ebf8ff;
+  --card-hover: var(--ss-primary-soft);
   --border-color: #e2e8f0;
-  --weekday-bg: #4299e1;
+  --weekday-bg: var(--ss-gradient);
   --weekday-text: white;
   --other-month-bg: #f7fafc;
   --other-month-text: #a0aec0;
@@ -20,7 +20,7 @@
   --button-cancel-border: #e2e8f0;
   --button-cancel-hover: #f7fafc;
   --shadow-color: rgba(0, 0, 0, 0.1);
-  --event-default: #4299e1;
+  --event-default: var(--ss-primary);
 }
 
 [data-theme="dark"] {
@@ -28,12 +28,12 @@
   --bg-color: #1e1e1e;
   --text-color: #e2e8f0;
   --text-secondary: #a0aec0;
-  --primary-color: #63b3ed;
-  --primary-hover: #4299e1;
+  --primary-color: var(--ss-primary);
+  --primary-hover: var(--ss-primary-strong);
   --card-bg: #2d3748;
   --card-hover: #4a5568;
   --border-color: #4a5568;
-  --weekday-bg: #2c5282;
+  --weekday-bg: var(--ss-gradient);
   --weekday-text: #ebf8ff;
   --other-month-bg: #1a202c;
   --other-month-text: #718096;
@@ -45,7 +45,7 @@
   --button-cancel-border: #4a5568;
   --button-cancel-hover: #4a5568;
   --shadow-color: rgba(0, 0, 0, 0.3);
-  --event-default: #63b3ed;
+  --event-default: var(--ss-primary);
 }
 
 /* Main Calendar Container */

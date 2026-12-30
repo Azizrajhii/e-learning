@@ -344,7 +344,7 @@ const ProfileInfos = ({ Data }) => {
     try {
       if (!Data._id) return;
       const response = await axios.get(
-        `http://localhost:5000/api/profile/checkIsMyProfile/${Data._id}`,
+        `/api/profile/checkIsMyProfile/${Data._id}`,
         headers
       );
       setIsMyProfile(response.data.isMine);
@@ -360,7 +360,7 @@ const ProfileInfos = ({ Data }) => {
   const checkIfFriend = async () => {
     try {
       const response = await axios.get(
-        `http://localhost:5000/api/follow/${Data.userId?._id}`,
+        `/api/follow/${Data.userId?._id}`,
         headers
       );
       setIsFriend(response.data.isFriend);
@@ -383,7 +383,7 @@ const ProfileInfos = ({ Data }) => {
   const handleFollow = async () => {
     try {
       await axios.post(
-        `http://localhost:5000/api/follow/${Data.userId?._id}`,
+        `/api/follow/${Data.userId?._id}`,
         {},
         headers
       );
@@ -398,7 +398,7 @@ const ProfileInfos = ({ Data }) => {
   const handleUnfollow = async () => {
     try {
       await axios.delete(
-        `http://localhost:5000/api/follow/${Data.userId?._id}`,
+        `/api/follow/${Data.userId?._id}`,
         headers
       );
       setIsFollowing(false);
@@ -652,7 +652,7 @@ const Profile = () => {
   const fetchCvData = async (userId) => {
     console.log(userId)
     try {
-      const response = await axios.get(`http://localhost:5000/api/Cv/${userId}`);
+      const response = await axios.get(`/api/Cv/${userId}`);
       console.log(response.data)
       setCvData(response.data);
       console.log("ahlaaa",response.data)
@@ -683,7 +683,7 @@ const Profile = () => {
     try {
       if (!Data._id) return;
       const response = await axios.get(
-        `http://localhost:5000/api/profile/checkIsMyProfile/${Data._id}`,
+        `/api/profile/checkIsMyProfile/${Data._id}`,
         headers
       );
       setIsMyProfile(response.data.isMine);

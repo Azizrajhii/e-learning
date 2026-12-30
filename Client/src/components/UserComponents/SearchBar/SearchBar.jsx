@@ -46,7 +46,7 @@ const SearchBar = () => {
         headers: { Authorization: `Bearer ${token}` }
       } : { params: { q: value } };
 
-      const response = await axios.get("http://localhost:5000/api/search", config);
+      const response = await axios.get("/api/search", config);
       setResults(response.data);
       setShowResults(true);
       setSelectedIndex(-1);

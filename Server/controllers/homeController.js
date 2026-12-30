@@ -4,15 +4,17 @@ const Users = require("./../models/userModel");
 // Get home page statistics
 const getHomeStats = async (req, res) => {
   try {
-    const [courses, students, instructors] = await Promise.all([
+    const [courses, users, instructorIds] = await Promise.all([
       Formation.countDocuments({ accepted: true }),
       Users.countDocuments(),
-      Users.countDocuments()
+      Formation.distinct("InstructorId", { accepted: true }),
     ]);
+
+    const instructors = instructorIds.length;
 
     res.json({
       courses,
-      students,
+      students: Math.max(users - instructors, 0),
       instructors
     });
   } catch (err) {

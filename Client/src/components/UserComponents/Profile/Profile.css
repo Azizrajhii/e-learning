@@ -137,7 +137,7 @@
 
 .Profile-name {
   margin-top: 20px;
-  font-family: "Open Sans";
+  font-family: var(--ss-font);
   font-weight: 600;
   font-size: 24pt;
   color: var(--profile--name-color);
@@ -146,7 +146,7 @@
 .Profile-info {
   margin-top: -5px;
   margin-bottom: 5px;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
   font-size: 15pt;
   color: var(--profile--info-color);
   text-align: center;
@@ -156,7 +156,7 @@
   border-radius: 20px;
   padding: 30px;
   margin: 20px auto;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
 }
 
 .Profile-bio {
@@ -221,7 +221,7 @@
 }
 
 .Profile-tel {
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
   font-size: 18pt;
   color: var(--profile--info-color);
   text-decoration: none;
@@ -234,7 +234,7 @@
 }
 
 .Profile-mail {
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
   font-size: 19pt;
   color: var(--profile--info-color);
   text-decoration: none;
@@ -252,14 +252,14 @@
   text-align: center;
   padding: 20px 0;
   border-top: 1px solid var(--profile--divider-color);
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
 }
 
 .number-stat {
   padding: 0px;
   font-size: 14pt;
   font-weight: bold;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--ss-font);
   color: var(--profile--info-color);
 }
 
