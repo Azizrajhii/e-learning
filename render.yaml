@@ -4,7 +4,7 @@ services:
     name: soprahr-elearning
     runtime: node
     plan: free
-    buildCommand: cd Client && npm ci && npm run build && cd ../Server && npm ci && (npm run seed:demo || echo "demo seed skipped")
+    buildCommand: cd Client && npm install --legacy-peer-deps && npm run build && cd ../Server && npm install --omit=dev --legacy-peer-deps && (npm run seed:demo || echo "demo seed skipped")
     startCommand: cd Server && npm start
     healthCheckPath: /api/visit-count
     envVars:
